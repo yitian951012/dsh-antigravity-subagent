@@ -3,9 +3,10 @@ id: status
 kind: status-dashboard
 lifecycle: active
 as_of: 2026-12-02
-phase: 观测面 P0 已实现并装入 desktop（applied 0.1.0）；DSH 升级 0.2.3-alpha.4，provider 同步 alpha.4；P1/P2 与 1.0.0 发布待做
+phase: 观测面 P0 已实现并装入 desktop（applied 0.1.0）；DSH 升级 0.2.3-alpha.4，provider 同步 alpha.4；仓库已接入 GitHub；P1/P2 与 1.0.0 发布待做
 gate: G1 DEC 草案；G3 候选；DEC-006 草案；O-1 门禁按 B 方案实现（启动期提示），待用户追认
 next: P1（SSE O-13 / toast O-14）→ P2（整页清单、落盘、导出、双语）→ 1.0.0 文档与版本
+repo: https://github.com/yitian951012/dsh-antigravity-subagent（SHA-256 对象格式；main 已推送 f4ec25b）
 blockers: DEC-006 未签；G1/G3 未签；GUI 面板未人工验证；better-sidebar 与 alpha.4 不兼容（环境告警）
 evidence: docs/evidence/p2/runner-real-smoke.txt; docs/evidence/p2/npm-test-alpha4.txt; docs/evidence/p2/pack-alpha4.json; docs/plans/obs-contract.md
 updated: 2026-12-02
