@@ -1,0 +1,26 @@
+✔ parses the real usage payload into two buckets (2.0808ms)
+✔ accepts the raw JSON string the CLI prints (0.1603ms)
+✔ flattens multiple groups and keeps the group name (0.5711ms)
+✔ a real remaining_fraction of 0 is preserved, not treated as failure (0.121ms)
+✔ a missing remaining_fraction becomes null, never 0 (0.1255ms)
+✔ a malformed payload degrades to error with no buckets at all (0.302ms)
+✔ "Please sign in" in the response text is classified as unauth, with a sanitized excerpt (0.3921ms)
+✔ the eligibility failure text is also classified as unauth (0.2098ms)
+✔ the real 1.5.27 payload (status/response/description) still parses to two buckets (0.166ms)
+✔ a refusal carried in status/response is unauth, not a generic shape error (0.2959ms)
+✔ a non-auth command failure is error with its status, and still no buckets (0.1522ms)
+✔ a non-auth failure is error, and long/garbage output stays out of the result (0.6658ms)
+✔ credential-shaped strings are scrubbed from the error excerpt (0.1169ms)
+✔ parseUsageJson is total: never throws on hostile input (0.1296ms)
+✔ the probe caches a successful sample for the TTL and refetches after it (0.3993ms)
+✔ concurrent callers share one single-flight probe (20.4143ms)
+✔ a failed probe degrades without zeros and without a retry storm (0.4185ms)
+✔ a success after a failure clears the cooldown (0.1849ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 117.6866

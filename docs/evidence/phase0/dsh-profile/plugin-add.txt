@@ -1,0 +1,19 @@
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Update available! 11.28.5 → 12.25.1.
+Changelog: https://pnpm.io/v/12.25.1
+To update, run: Invoke-WebRequest https://get.pnpm.io/install.ps1 -UseBasicParsing | Invoke-Expression
+Progress: resolved 4, reused 0, downloaded 0, added 0
+Progress: resolved 5, reused 0, downloaded 0, added 0
+[WARN] Issues with peer dependencies found. Run "pnpm peers check" to list them.
+Packages: +7
++++++++
+Packages are hard linked from the content-addressable store to the virtual store.
+  Content-addressable store is at: C:\Users\TBQ\AppData\Local\pnpm\store\v11
+  Virtual store is at:             node_modules/.pnpm
+Progress: resolved 7, reused 2, downloaded 2, added 4
+Progress: resolved 7, reused 2, downloaded 5, added 7, done
+
+dependencies:
++ @deepseek-ai/dsh-subagent-acp 0.2.3-alpha.3
+
+Done in 7.6s using pnpm v11.28.5

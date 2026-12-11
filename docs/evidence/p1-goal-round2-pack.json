@@ -1,0 +1,101 @@
+[
+  {
+    "id": "dsh-antigravity-subagent@0.1.0",
+    "name": "dsh-antigravity-subagent",
+    "version": "0.1.0",
+    "size": 44571,
+    "unpackedSize": 148761,
+    "shasum": "57f4159c8c05931661cc5e55e9208c8910e9dea4",
+    "integrity": "sha512-2GQnW9DysoS1or/NTur1tDtDrJixA+Kacl6xtyvlwvGqdRFVfu9+60UTBdwgcv5j4AabMaPIOZIeZheRdYIEWg==",
+    "filename": "dsh-antigravity-subagent-0.1.0.tgz",
+    "files": [
+      {
+        "path": "README.md",
+        "size": 19824,
+        "mode": 420
+      },
+      {
+        "path": "cordis.patch.yml",
+        "size": 4141,
+        "mode": 420
+      },
+      {
+        "path": "index.js",
+        "size": 1377,
+        "mode": 420
+      },
+      {
+        "path": "package.json",
+        "size": 920,
+        "mode": 420
+      },
+      {
+        "path": "scripts/agy-headless.mjs",
+        "size": 39283,
+        "mode": 420
+      },
+      {
+        "path": "scripts/doctor-lib.mjs",
+        "size": 2935,
+        "mode": 420
+      },
+      {
+        "path": "scripts/doctor.mjs",
+        "size": 694,
+        "mode": 420
+      },
+      {
+        "path": "skills/antigravity-delegate/SKILL.md",
+        "size": 3120,
+        "mode": 420
+      },
+      {
+        "path": "tests/contracts.test.mjs",
+        "size": 23157,
+        "mode": 420
+      },
+      {
+        "path": "tests/doctor-tool.test.mjs",
+        "size": 967,
+        "mode": 420
+      },
+      {
+        "path": "tests/fake-acp.mjs",
+        "size": 11727,
+        "mode": 420
+      },
+      {
+        "path": "tests/fixtures/fake-agy.mjs",
+        "size": 885,
+        "mode": 420
+      },
+      {
+        "path": "tests/fixtures/peer/dsh-subagent.mjs",
+        "size": 4403,
+        "mode": 420
+      },
+      {
+        "path": "tests/fixtures/peer/dsh-timeout.mjs",
+        "size": 489,
+        "mode": 420
+      },
+      {
+        "path": "tests/fixtures/provider-harness.mjs",
+        "size": 17518,
+        "mode": 420
+      },
+      {
+        "path": "tests/headless.test.mjs",
+        "size": 15310,
+        "mode": 420
+      },
+      {
+        "path": "tests/skeleton.test.mjs",
+        "size": 2011,
+        "mode": 420
+      }
+    ],
+    "entryCount": 17,
+    "bundled": []
+  }
+]

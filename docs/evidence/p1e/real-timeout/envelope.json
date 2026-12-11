@@ -1,0 +1,12 @@
+{
+  "ok": false,
+  "status": "timeout",
+  "conversationId": "fcf667e2-92cd-432f-9ca7-77aca83611a9",
+  "output": "",
+  "structured": null,
+  "usage": null,
+  "denied": false,
+  "softDenied": false,
+  "exitCode": 1,
+  "diagnostic": "Antigravity run timed out after 15000ms (AGY_TIMEOUT). Fix: increase --timeout (max 3600s), split the task, or check quota; verify no agy process remains."
+}

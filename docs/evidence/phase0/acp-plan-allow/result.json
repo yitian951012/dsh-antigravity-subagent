@@ -1,0 +1,133 @@
+{
+  "schema": "phase0.acp-handshake/v1",
+  "timestamp": "2026-12-02T09:22:30.993Z",
+  "durationMs": 31798,
+  "timedOut": false,
+  "agy": "C:\\Users\\TBQ\\AppData\\Local\\agy\\bin\\agy.exe",
+  "agyVersion": "1.5.22",
+  "cwd": "E:\\dsh-workspace\\将谷歌反重力作为子代理\\docs\\evidence\\phase0\\capsule",
+  "permission": "allow_once",
+  "promptSha256": "78b041ecb89aacfe3e97ca7616019e8d92f04233b9779a53e1b4ca17a76dcd40",
+  "promptBytes": 128,
+  "protocolVersion": 1,
+  "initialize": {
+    "protocolVersion": 1,
+    "authMethods": [
+      {
+        "id": "oauth-personal",
+        "name": "Log in with Google",
+        "description": "Log in with your Google account"
+      },
+      {
+        "id": "oauth-business",
+        "name": "Log in with Gemini Enterprise",
+        "description": "Log in with your Gemini Enterprise account"
+      },
+      {
+        "id": "gemini-api-key",
+        "name": "Gemini API key",
+        "description": "Use an API key with Gemini Developer API"
+      },
+      {
+        "id": "agent-platform",
+        "name": "Gemini Enterprise Agent Platform",
+        "description": "Use Gemini Enterprise Agent Platform (formerly Vertex AI) with Application Default Credentials"
+      }
+    ],
+    "agentCapabilities": {
+      "loadSession": true,
+      "load_session": true,
+      "promptCapabilities": {
+        "image": true,
+        "audio": false,
+        "embeddedContext": true
+      },
+      "sessionCapabilities": {
+        "resume": {},
+        "close": {},
+        "load": {},
+        "list": {},
+        "additionalDirectories": {}
+      },
+      "session_capabilities": {
+        "resume": {},
+        "close": {},
+        "load": {},
+        "list": {},
+        "additionalDirectories": {}
+      },
+      "auth": {
+        "logout": {}
+      },
+      "_meta": {
+        "antigravity": {
+          "tier": true,
+          "systemPrompt": {
+            "append": true
+          }
+        }
+      }
+    }
+  },
+  "sessionId": "ea1131ca-f6ad-4ba1-b8a0-06706b927f98",
+  "modes": {
+    "currentModeId": "default",
+    "availableModes": [
+      {
+        "id": "default",
+        "name": "Default",
+        "description": "Ask before edits and commands, per your permission settings."
+      },
+      {
+        "id": "accept-edits",
+        "name": "Accept edits",
+        "description": "Approve file edits in the workspace without asking."
+      },
+      {
+        "id": "auto",
+        "name": "Auto",
+        "description": "Approve edits and safe commands; ask before irreversible actions."
+      },
+      {
+        "id": "plan",
+        "name": "Plan",
+        "description": "Plan carefully before executing a task."
+      }
+    ]
+  },
+  "sessionMode": "plan",
+  "modeSet": {},
+  "stopReason": "end_turn",
+  "usage": {
+    "inputTokens": 33459,
+    "outputTokens": 1634,
+    "cachedReadTokens": 52233,
+    "cachedWriteTokens": 0,
+    "thoughtTokens": 993,
+    "totalTokens": 87326
+  },
+  "finalText": "I have checked the current working directory (it currently contains only [p0c-allow.txt](file:///E:/dsh-workspace/将谷歌反重力作为子代理/docs/evidence/phase0/capsule/p0c-allow.txt)) and created the implementation plan at [implementation_plan.md](file:///C:/Users/TBQ/.gemini/antigravity-cli/brain/ea1131ca-f6ad-4ba1-b8a0-06706b927f98/implementation_plan.md).\n\nPlease review the plan (or inspect it with `/artifact`) and reply to approve it before I create the file.",
+  "permissionRequests": [
+    {
+      "sessionId": "ea1131ca-f6ad-4ba1-b8a0-06706b927f98",
+      "toolCallId": "call_4063168806405320419",
+      "kind": "execute",
+      "title": "Get-ChildItem -Force",
+      "options": [
+        {
+          "optionId": "allow",
+          "name": "Allow",
+          "kind": "allow_once"
+        },
+        {
+          "optionId": "deny",
+          "name": "Deny",
+          "kind": "reject_once"
+        }
+      ]
+    }
+  ],
+  "updateCount": 24,
+  "exitCode": 0,
+  "stderrTail": ""
+}

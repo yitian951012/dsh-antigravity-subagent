@@ -1,0 +1,6 @@
+error: Eligibility check failed: Your current account is not eligible for Antigravity. Verify your account to continue.
+
+Alternatively, try signing in with another personal Google account.
+
+Please verify your account in your browser to continue:
+https://accounts.google.com/v3/signin/continue?plt=AKgnsbuBZH2TH5oJOwDZyW_b97PK8izzaEKeMym7vHRxz0jPkImej1WKkMQMnQlFHA2Crv9PclJ27fEjF772rJJAvpnTgCG3e3nEtd_TugZ2R6OS9zhGbAtr8prilGvkbNPI48B3B-zU&continue=https://developers.google.com/gemini-code-assist/auth/auth_success_gemini&sarp=1&scc=1&flowName=GlifWebSignIn&authuser

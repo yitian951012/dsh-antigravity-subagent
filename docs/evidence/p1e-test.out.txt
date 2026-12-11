@@ -1,0 +1,30 @@
+
+> dsh-antigravity-subagent@0.1.0 test
+> node --test tests/skeleton.test.mjs tests/doctor-tool.test.mjs tests/headless.test.mjs
+
+✔ registers antigravity_doctor tool with a JSON result (540.3108ms)
+✔ stream-json success: prompt via stdin, flags, schema, usage and scrubbed env (180.9907ms)
+✔ structured_output that violates the requested schema is failed (166.6111ms)
+✔ --mode passes only documented agy values and rejects default (233.5834ms)
+✔ plain JSON output envelope is accepted (149.5719ms)
+✔ non-zero agy exit is failed and keeps the child exit code (152.5722ms)
+✔ invalid JSON on stdout is failed, not a success (148.6401ms)
+✔ timeout kills the fake agy process tree and maps to timeout (1429.8129ms)
+✔ soft-deny is blocked even when agy exits 0 with SUCCESS (150.9948ms)
+✔ workspace must be absolute and must exist (159.2604ms)
+✔ missing agy executable is failed with an actionable AGY_BIN hint (70.1124ms)
+✔ --help documents the required flags and exit codes (67.8771ms)
+✔ package.json declares a DSH bundle with exact provider pin (1.5785ms)
+✔ cordis.patch.yml wires ACP provider and subagent tool (0.4503ms)
+✔ index.js exposes a loadable Cordis plugin stub (0.2909ms)
+✔ skill has frontmatter and six-section body (0.4004ms)
+✔ doctor script exists and is JSON-capable (0.3631ms)
+✔ README keeps status honest (0.4707ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3037.6257

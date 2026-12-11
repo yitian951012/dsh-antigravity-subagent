@@ -1,0 +1,104 @@
+✖ package.json declares a DSH bundle with exact provider pin (1.0069ms)
+✖ cordis.patch.yml wires ACP provider and subagent tool (0.1374ms)
+✖ index.js exposes a loadable Cordis plugin stub (0.1063ms)
+✖ skill has frontmatter and six-section body (0.1359ms)
+✖ doctor script exists and is JSON-capable (0.1177ms)
+✔ README keeps status honest (0.6873ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 1
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 73.7309
+
+✖ failing tests:
+
+test at tests\skeleton.test.mjs:9:1
+✖ package.json declares a DSH bundle with exact provider pin (1.0069ms)
+  Error: ENOENT: no such file or directory, open 'E:\dsh-workspace\将谷歌反重力作为子代理\dsh-antigravity-subagent\package.json'
+      at Object.readFileSync (node:fs:483:20)
+      at read (file:///E:/dsh-workspace/%E5%B0%86%E8%B0%B7%E6%AD%8C%E5%8F%8D%E9%87%8D%E5%8A%9B%E4%BD%9C%E4%B8%BA%E5%AD%90%E4%BB%A3%E7%90%86/dsh-antigravity-subagent/tests/skeleton.test.mjs:7:26)
+      at TestContext.<anonymous> (file:///E:/dsh-workspace/%E5%B0%86%E8%B0%B7%E6%AD%8C%E5%8F%8D%E9%87%8D%E5%8A%9B%E4%BD%9C%E4%B8%BA%E5%AD%90%E4%BB%A3%E7%90%86/dsh-antigravity-subagent/tests/skeleton.test.mjs:10:26)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    errno: -4058,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: 'E:\\dsh-workspace\\将谷歌反重力作为子代理\\dsh-antigravity-subagent\\package.json'
+  }
+
+test at tests\skeleton.test.mjs:19:1
+✖ cordis.patch.yml wires ACP provider and subagent tool (0.1374ms)
+  Error: ENOENT: no such file or directory, open 'E:\dsh-workspace\将谷歌反重力作为子代理\dsh-antigravity-subagent\cordis.patch.yml'
+      at Object.readFileSync (node:fs:483:20)
+      at read (file:///E:/dsh-workspace/%E5%B0%86%E8%B0%B7%E6%AD%8C%E5%8F%8D%E9%87%8D%E5%8A%9B%E4%BD%9C%E4%B8%BA%E5%AD%90%E4%BB%A3%E7%90%86/dsh-antigravity-subagent/tests/skeleton.test.mjs:7:26)
+      at TestContext.<anonymous> (file:///E:/dsh-workspace/%E5%B0%86%E8%B0%B7%E6%AD%8C%E5%8F%8D%E9%87%8D%E5%8A%9B%E4%BD%9C%E4%B8%BA%E5%AD%90%E4%BB%A3%E7%90%86/dsh-antigravity-subagent/tests/skeleton.test.mjs:20:17)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    errno: -4058,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: 'E:\\dsh-workspace\\将谷歌反重力作为子代理\\dsh-antigravity-subagent\\cordis.patch.yml'
+  }
+
+test at tests\skeleton.test.mjs:29:1
+✖ index.js exposes a loadable Cordis plugin stub (0.1063ms)
+  Error: ENOENT: no such file or directory, open 'E:\dsh-workspace\将谷歌反重力作为子代理\dsh-antigravity-subagent\index.js'
+      at Object.readFileSync (node:fs:483:20)
+      at read (file:///E:/dsh-workspace/%E5%B0%86%E8%B0%B7%E6%AD%8C%E5%8F%8D%E9%87%8D%E5%8A%9B%E4%BD%9C%E4%B8%BA%E5%AD%90%E4%BB%A3%E7%90%86/dsh-antigravity-subagent/tests/skeleton.test.mjs:7:26)
+      at TestContext.<anonymous> (file:///E:/dsh-workspace/%E5%B0%86%E8%B0%B7%E6%AD%8C%E5%8F%8D%E9%87%8D%E5%8A%9B%E4%BD%9C%E4%B8%BA%E5%AD%90%E4%BB%A3%E7%90%86/dsh-antigravity-subagent/tests/skeleton.test.mjs:30:17)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    errno: -4058,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: 'E:\\dsh-workspace\\将谷歌反重力作为子代理\\dsh-antigravity-subagent\\index.js'
+  }
+
+test at tests\skeleton.test.mjs:35:1
+✖ skill has frontmatter and six-section body (0.1359ms)
+  Error: ENOENT: no such file or directory, open 'E:\dsh-workspace\将谷歌反重力作为子代理\dsh-antigravity-subagent\skills\antigravity-delegate\SKILL.md'
+      at Object.readFileSync (node:fs:483:20)
+      at read (file:///E:/dsh-workspace/%E5%B0%86%E8%B0%B7%E6%AD%8C%E5%8F%8D%E9%87%8D%E5%8A%9B%E4%BD%9C%E4%B8%BA%E5%AD%90%E4%BB%A3%E7%90%86/dsh-antigravity-subagent/tests/skeleton.test.mjs:7:26)
+      at TestContext.<anonymous> (file:///E:/dsh-workspace/%E5%B0%86%E8%B0%B7%E6%AD%8C%E5%8F%8D%E9%87%8D%E5%8A%9B%E4%BD%9C%E4%B8%BA%E5%AD%90%E4%BB%A3%E7%90%86/dsh-antigravity-subagent/tests/skeleton.test.mjs:36:17)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    errno: -4058,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: 'E:\\dsh-workspace\\将谷歌反重力作为子代理\\dsh-antigravity-subagent\\skills\\antigravity-delegate\\SKILL.md'
+  }
+
+test at tests\skeleton.test.mjs:44:1
+✖ doctor script exists and is JSON-capable (0.1177ms)
+  Error: ENOENT: no such file or directory, open 'E:\dsh-workspace\将谷歌反重力作为子代理\dsh-antigravity-subagent\scripts\doctor.mjs'
+      at Object.readFileSync (node:fs:483:20)
+      at read (file:///E:/dsh-workspace/%E5%B0%86%E8%B0%B7%E6%AD%8C%E5%8F%8D%E9%87%8D%E5%8A%9B%E4%BD%9C%E4%B8%BA%E5%AD%90%E4%BB%A3%E7%90%86/dsh-antigravity-subagent/tests/skeleton.test.mjs:7:26)
+      at TestContext.<anonymous> (file:///E:/dsh-workspace/%E5%B0%86%E8%B0%B7%E6%AD%8C%E5%8F%8D%E9%87%8D%E5%8A%9B%E4%BD%9C%E4%B8%BA%E5%AD%90%E4%BB%A3%E7%90%86/dsh-antigravity-subagent/tests/skeleton.test.mjs:45:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    errno: -4058,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: 'E:\\dsh-workspace\\将谷歌反重力作为子代理\\dsh-antigravity-subagent\\scripts\\doctor.mjs'
+  }

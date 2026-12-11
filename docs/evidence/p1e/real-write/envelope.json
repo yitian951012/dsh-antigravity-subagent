@@ -1,0 +1,18 @@
+{
+  "ok": true,
+  "status": "succeeded_candidate",
+  "conversationId": "b76a3953-7d63-4fd9-bec5-78b09b061579",
+  "output": "DONE\n",
+  "structured": null,
+  "usage": {
+    "input_tokens": 29291,
+    "output_tokens": 156,
+    "thinking_tokens": 84,
+    "cache_read_tokens": 25023,
+    "total_tokens": 29447
+  },
+  "denied": false,
+  "softDenied": false,
+  "exitCode": 0,
+  "diagnostic": null
+}

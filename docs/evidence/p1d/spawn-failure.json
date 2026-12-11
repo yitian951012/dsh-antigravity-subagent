@@ -1,0 +1,12 @@
+{
+  "ok": false,
+  "status": "failed",
+  "conversationId": null,
+  "output": "",
+  "structured": null,
+  "usage": null,
+  "denied": false,
+  "softDenied": false,
+  "exitCode": null,
+  "diagnostic": "agy was not found (AGY_NOT_FOUND). Fix: set AGY_BIN to the absolute path of agy.exe, or install Antigravity CLI so %LOCALAPPDATA%\\agy\\bin\\agy.exe exists."
+}

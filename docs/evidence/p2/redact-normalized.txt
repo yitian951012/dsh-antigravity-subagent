@@ -1,0 +1,42 @@
+✔ redactText replaces every documented secret pattern with a typed placeholder (1.5911ms)
+✔ redactText removes PEM private-key blocks entirely (0.1694ms)
+✔ redactText neutralizes control and bidi characters instead of passing them through (0.4374ms)
+✔ redactText truncates oversized fields by UTF-8 bytes and marks the cut (1.35ms)
+✔ redactText fails safe on non-string input (0.103ms)
+✔ thought chunks are withheld by default and carry no canary (0.2746ms)
+✔ thought content is only returned when explicitly requested, and still redacted (0.2671ms)
+✔ write_file Content is never emitted, only its size (0.741ms)
+✔ tool_call_update diff bodies (completed edits) are also dropped (0.1769ms)
+✔ run_command leaks neither arguments nor extra rawInput fields (0.756ms)
+✔ paths outside the workspace collapse to outside:<basename> (0.995ms)
+✔ unknown tools expose key names only, never values (0.7437ms)
+✔ available_commands_update keeps only a count and records the dropped bulk (0.1704ms)
+✔ usage_update carries only finite non-negative counters (0.1148ms)
+✔ session_info and mode updates are sanitized text only (0.215ms)
+✔ envelope shape is stable, JSON-safe, and redactions are well formed (0.2239ms)
+✔ envelope unwraps the ACP wrapper and handles unknown event types (0.1219ms)
+✔ redactEvent fails closed instead of throwing or echoing raw fields (0.1203ms)
+✔ canary sweep: no canary reaches an envelope from A-2 surfaces (0.1944ms)
+✔ redactText catches JSON-style credentials, JWTs, and unterminated key blocks (0.1029ms)
+✔ workspace root fragments and split-chunk path tails are scrubbed (0.2756ms)
+✔ absolute paths rendered as /E:/... still normalize into the workspace (0.103ms)
+✔ control-character hits are counted and prototype-ish input keys are dropped (0.1351ms)
+✔ redaction is read-only: a deep-frozen event still redacts (0.1314ms)
+✔ captured ACP evidence replays without bodies, arguments, or absolute paths (6.3481ms)
+ℹ replayed 85 captured ACP events
+✔ normalized execute tool: title degrades to argv0, command text never survives (0.3646ms)
+✔ normalized thought is withheld by default; opt-in content is still redacted (0.1341ms)
+✔ normalized message text is redacted, counted, and 4KB-truncated (0.486ms)
+✔ normalized usage/meta/notice keep only finite or whitelisted fields (0.3917ms)
+✔ normalized envelope contract: v1 shape, fail-closed, JSON-safe (0.1722ms)
+✔ normalize → redactNormalizedEvent pipeline keeps captured evidence clean (4.7172ms)
+ℹ normalized+redacted 54 events
+✔ redact.mjs is dependency-free, credential-blind, and pure (0.8144ms)
+ℹ tests 32
+ℹ suites 0
+ℹ pass 32
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 131.2757

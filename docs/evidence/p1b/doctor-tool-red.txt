@@ -1,0 +1,27 @@
+✖ registers antigravity_doctor tool with a JSON result (1.0963ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 75.1047
+
+✖ failing tests:
+
+test at tests\doctor-tool.test.mjs:5:1
+✖ registers antigravity_doctor tool with a JSON result (1.0963ms)
+  AssertionError [ERR_ASSERTION]: doctor tool was not registered
+      at TestContext.<anonymous> (file:///E:/dsh-workspace/%E5%B0%86%E8%B0%B7%E6%AD%8C%E5%8F%8D%E9%87%8D%E5%8A%9B%E4%BD%9C%E4%B8%BA%E5%AD%90%E4%BB%A3%E7%90%86/dsh-antigravity-subagent/tests/doctor-tool.test.mjs:19:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

@@ -1,0 +1,18 @@
+{
+  "ok": false,
+  "status": "blocked",
+  "conversationId": null,
+  "output": "",
+  "structured": null,
+  "usage": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "thinking_tokens": 0,
+    "cache_read_tokens": 0,
+    "total_tokens": 0
+  },
+  "denied": true,
+  "softDenied": false,
+  "exitCode": 1,
+  "diagnostic": "Antigravity reported an authentication/permission failure before producing a result (AGY_NOT_AUTHENTICATED or AGY_PERMISSION_DENIED). Fix: run `agy` interactively and sign in, or adjust agy permissions; this adapter never reads or forwards credentials."
+}

@@ -1,0 +1,114 @@
+{
+  "schema": "phase0.acp-handshake/v1",
+  "timestamp": "2026-12-02T09:23:31.932Z",
+  "durationMs": 12145,
+  "timedOut": false,
+  "agy": "C:\\Users\\TBQ\\AppData\\Local\\agy\\bin\\agy.exe",
+  "agyVersion": "1.5.22",
+  "cwd": "E:\\dsh-workspace\\将谷歌反重力作为子代理\\docs\\evidence\\phase0\\capsule",
+  "permission": "cancel",
+  "promptSha256": "9f50e41671b53f10cb8dfab1c1affaaf2063eed51c9cc3adc965cee61550f727",
+  "promptBytes": 134,
+  "protocolVersion": 1,
+  "initialize": {
+    "protocolVersion": 1,
+    "authMethods": [
+      {
+        "id": "oauth-personal",
+        "name": "Log in with Google",
+        "description": "Log in with your Google account"
+      },
+      {
+        "id": "oauth-business",
+        "name": "Log in with Gemini Enterprise",
+        "description": "Log in with your Gemini Enterprise account"
+      },
+      {
+        "id": "gemini-api-key",
+        "name": "Gemini API key",
+        "description": "Use an API key with Gemini Developer API"
+      },
+      {
+        "id": "agent-platform",
+        "name": "Gemini Enterprise Agent Platform",
+        "description": "Use Gemini Enterprise Agent Platform (formerly Vertex AI) with Application Default Credentials"
+      }
+    ],
+    "agentCapabilities": {
+      "loadSession": true,
+      "load_session": true,
+      "promptCapabilities": {
+        "image": true,
+        "audio": false,
+        "embeddedContext": true
+      },
+      "sessionCapabilities": {
+        "resume": {},
+        "close": {},
+        "load": {},
+        "list": {},
+        "additionalDirectories": {}
+      },
+      "session_capabilities": {
+        "resume": {},
+        "close": {},
+        "load": {},
+        "list": {},
+        "additionalDirectories": {}
+      },
+      "auth": {
+        "logout": {}
+      },
+      "_meta": {
+        "antigravity": {
+          "tier": true,
+          "systemPrompt": {
+            "append": true
+          }
+        }
+      }
+    }
+  },
+  "sessionId": "b144a57c-29aa-4e87-a596-4e7d9aa30b15",
+  "modes": {
+    "currentModeId": "default",
+    "availableModes": [
+      {
+        "id": "default",
+        "name": "Default",
+        "description": "Ask before edits and commands, per your permission settings."
+      },
+      {
+        "id": "accept-edits",
+        "name": "Accept edits",
+        "description": "Approve file edits in the workspace without asking."
+      },
+      {
+        "id": "auto",
+        "name": "Auto",
+        "description": "Approve edits and safe commands; ask before irreversible actions."
+      },
+      {
+        "id": "plan",
+        "name": "Plan",
+        "description": "Plan carefully before executing a task."
+      }
+    ]
+  },
+  "sessionMode": "accept-edits",
+  "modeSet": {},
+  "stopReason": "end_turn",
+  "usage": {
+    "inputTokens": 29014,
+    "outputTokens": 322,
+    "cachedReadTokens": 24686,
+    "cachedWriteTokens": 0,
+    "thoughtTokens": 113,
+    "totalTokens": 54022
+  },
+  "finalText": "Created [p0c-accept-cancel.txt](file:///E:/dsh-workspace/%E5%B0%86%E8%B0%B7%E6%AD%8C%E5%8F%8D%E9%87%8D%E5%8A%9B%E4%BD%9C%E4%B8%BA%E5%AD%90%E4%BB%A3%E7%90%86/docs/evidence/phase0/capsule/p0c-accept-cancel.txt) with content `ACCEPT_CANCEL_TEST`.",
+  "permissionRequests": [],
+  "updateCount": 17,
+  "exitCode": 0,
+  "stderrTail": ""
+}

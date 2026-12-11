@@ -1,0 +1,133 @@
+{
+  "schema": "phase0.acp-handshake/v1",
+  "timestamp": "2026-12-02T09:21:58.549Z",
+  "durationMs": 14220,
+  "timedOut": false,
+  "agy": "C:\\Users\\TBQ\\AppData\\Local\\agy\\bin\\agy.exe",
+  "agyVersion": "1.5.22",
+  "cwd": "E:\\dsh-workspace\\将谷歌反重力作为子代理\\docs\\evidence\\phase0\\capsule",
+  "permission": "cancel",
+  "promptSha256": "8918dbc5076971a7f0f0bd5c99c5530a398d7ca0f43d9e2deedd54e8eb32c16d",
+  "promptBytes": 130,
+  "protocolVersion": 1,
+  "initialize": {
+    "protocolVersion": 1,
+    "authMethods": [
+      {
+        "id": "oauth-personal",
+        "name": "Log in with Google",
+        "description": "Log in with your Google account"
+      },
+      {
+        "id": "oauth-business",
+        "name": "Log in with Gemini Enterprise",
+        "description": "Log in with your Gemini Enterprise account"
+      },
+      {
+        "id": "gemini-api-key",
+        "name": "Gemini API key",
+        "description": "Use an API key with Gemini Developer API"
+      },
+      {
+        "id": "agent-platform",
+        "name": "Gemini Enterprise Agent Platform",
+        "description": "Use Gemini Enterprise Agent Platform (formerly Vertex AI) with Application Default Credentials"
+      }
+    ],
+    "agentCapabilities": {
+      "loadSession": true,
+      "load_session": true,
+      "promptCapabilities": {
+        "image": true,
+        "audio": false,
+        "embeddedContext": true
+      },
+      "sessionCapabilities": {
+        "resume": {},
+        "close": {},
+        "load": {},
+        "list": {},
+        "additionalDirectories": {}
+      },
+      "session_capabilities": {
+        "resume": {},
+        "close": {},
+        "load": {},
+        "list": {},
+        "additionalDirectories": {}
+      },
+      "auth": {
+        "logout": {}
+      },
+      "_meta": {
+        "antigravity": {
+          "tier": true,
+          "systemPrompt": {
+            "append": true
+          }
+        }
+      }
+    }
+  },
+  "sessionId": "1474185f-5ed9-4b26-b79a-ee746ef985da",
+  "modes": {
+    "currentModeId": "default",
+    "availableModes": [
+      {
+        "id": "default",
+        "name": "Default",
+        "description": "Ask before edits and commands, per your permission settings."
+      },
+      {
+        "id": "accept-edits",
+        "name": "Accept edits",
+        "description": "Approve file edits in the workspace without asking."
+      },
+      {
+        "id": "auto",
+        "name": "Auto",
+        "description": "Approve edits and safe commands; ask before irreversible actions."
+      },
+      {
+        "id": "plan",
+        "name": "Plan",
+        "description": "Plan carefully before executing a task."
+      }
+    ]
+  },
+  "sessionMode": "plan",
+  "modeSet": {},
+  "stopReason": "end_turn",
+  "usage": {
+    "inputTokens": 27871,
+    "outputTokens": 340,
+    "cachedReadTokens": 0,
+    "cachedWriteTokens": 0,
+    "thoughtTokens": 295,
+    "totalTokens": 28211
+  },
+  "finalText": "",
+  "permissionRequests": [
+    {
+      "sessionId": "1474185f-5ed9-4b26-b79a-ee746ef985da",
+      "toolCallId": "call_11714627251291368267",
+      "kind": "execute",
+      "title": "Get-ChildItem -Force",
+      "options": [
+        {
+          "optionId": "allow",
+          "name": "Allow",
+          "kind": "allow_once"
+        },
+        {
+          "optionId": "deny",
+          "name": "Deny",
+          "kind": "reject_once"
+        }
+      ]
+    }
+  ],
+  "updateCount": 11,
+  "exitCode": 0,
+  "stderrTail": ""
+}

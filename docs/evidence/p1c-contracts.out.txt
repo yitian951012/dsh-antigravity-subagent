@@ -1,0 +1,29 @@
+✔ contract SUT: the pinned provider build under test is 0.2.3-alpha.3 (1.1904ms)
+✔ ACP success: only assistant text crosses the result boundary; tool traffic stays out (155.7082ms)
+ℹ artifacts: C:\Users\TBQ\AppData\Local\Temp\dsh-antigravity-subagent-contracts\2026-12-05T08-37-29-322Z\success-1
+✔ ACP cancel: aborted, protocol session/cancel sent, child reaped well under 15s (83.5115ms)
+✔ ACP permission reject: fixed policy/request/decision line and refusal stop (70.714ms)
+✔ ACP permission allow: selects allow_once when it is the first allow option (68.8846ms)
+✔ KNOWN GAP: allow policy selects the first allow option, so allow_always outranks allow_once (65.3361ms)
+✔ ACP permission allow without any allow option: denied, never a fabricated grant (68.0156ms)
+✔ ACP permission + max_turn_requests: failure line, then fixed permission line, stopReason error (68.4977ms)
+✔ ACP concurrency: two runs keep separate sessions, prompts, and cwds (91.4538ms)
+✔ ACP cwd: the requested workspace reaches both the process and ACP session/new (69.2451ms)
+✔ P1-D spawn failure: fixed process/process-start diagnostic, no path leak (2.539ms)
+✔ P1-D initialize failure: fixed initialize/process-exit diagnostic with the exit code (63.6701ms)
+✔ P1-D newSession failure: fixed new-session/process-exit diagnostic (63.6187ms)
+✔ P1-D auth missing: fixed new-session/process-exit, child auth text and token never leak (64.6948ms)
+✔ P1-D protocol violation: a session without an id maps to new-session/protocol (72.4283ms)
+✔ P1-D protocol garbage: malformed child output maps to initialize/process-exit (67.0093ms)
+✔ P1-D early exit: a child exiting before initialize maps to initialize/process-exit (59.786ms)
+✔ P1-D prompt failure: result errors with fixed process diagnostic, partial text kept, no task leak (64.7853ms)
+✔ P1-D invalid cwd: configuration failure before spawn, no path in the message (1.6107ms)
+✔ ACP stopReason mapping table matches the documented closed union (327.3477ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1610.7269

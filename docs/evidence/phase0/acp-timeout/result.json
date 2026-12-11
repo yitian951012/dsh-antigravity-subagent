@@ -1,0 +1,33 @@
+{
+  "schema": "phase0.acp-handshake/v1",
+  "timestamp": "2026-12-02T09:30:45.014Z",
+  "durationMs": 15349,
+  "timedOut": true,
+  "agy": "C:\\Users\\TBQ\\AppData\\Local\\agy\\bin\\agy.exe",
+  "agyVersion": "1.5.22",
+  "cwd": "E:\\dsh-workspace\\将谷歌反重力作为子代理\\docs\\evidence\\phase0\\capsule",
+  "permission": "allow_once",
+  "error": "ACP connection closed",
+  "stderrTail": "",
+  "permissionRequests": [
+    {
+      "sessionId": "d3c8f4d5-19f9-4e38-9222-b9499aec9b48",
+      "toolCallId": "call_4420960590429607501",
+      "kind": "execute",
+      "title": "Start-Sleep -Seconds 60",
+      "options": [
+        {
+          "optionId": "allow",
+          "name": "Allow",
+          "kind": "allow_once"
+        },
+        {
+          "optionId": "deny",
+          "name": "Deny",
+          "kind": "reject_once"
+        }
+      ]
+    }
+  ],
+  "updateCount": 8
+}

@@ -1,0 +1,1 @@
+dsh: warning: @deepseek-ai/dsh-subagent-acp declares no dsh.bundle — installed as a plain dependency, not a profile layer

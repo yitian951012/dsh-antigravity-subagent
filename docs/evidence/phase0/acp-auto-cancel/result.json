@@ -1,0 +1,114 @@
+{
+  "schema": "phase0.acp-handshake/v1",
+  "timestamp": "2026-12-02T09:23:58.094Z",
+  "durationMs": 25447,
+  "timedOut": false,
+  "agy": "C:\\Users\\TBQ\\AppData\\Local\\agy\\bin\\agy.exe",
+  "agyVersion": "1.5.22",
+  "cwd": "E:\\dsh-workspace\\将谷歌反重力作为子代理\\docs\\evidence\\phase0\\capsule",
+  "permission": "cancel",
+  "promptSha256": "98bb09c1b50454c32f3e8b9af84571965a7172bd9c3e2d3059a8f4a4441382d4",
+  "promptBytes": 130,
+  "protocolVersion": 1,
+  "initialize": {
+    "protocolVersion": 1,
+    "authMethods": [
+      {
+        "id": "oauth-personal",
+        "name": "Log in with Google",
+        "description": "Log in with your Google account"
+      },
+      {
+        "id": "oauth-business",
+        "name": "Log in with Gemini Enterprise",
+        "description": "Log in with your Gemini Enterprise account"
+      },
+      {
+        "id": "gemini-api-key",
+        "name": "Gemini API key",
+        "description": "Use an API key with Gemini Developer API"
+      },
+      {
+        "id": "agent-platform",
+        "name": "Gemini Enterprise Agent Platform",
+        "description": "Use Gemini Enterprise Agent Platform (formerly Vertex AI) with Application Default Credentials"
+      }
+    ],
+    "agentCapabilities": {
+      "loadSession": true,
+      "load_session": true,
+      "promptCapabilities": {
+        "image": true,
+        "audio": false,
+        "embeddedContext": true
+      },
+      "sessionCapabilities": {
+        "resume": {},
+        "close": {},
+        "load": {},
+        "list": {},
+        "additionalDirectories": {}
+      },
+      "session_capabilities": {
+        "resume": {},
+        "close": {},
+        "load": {},
+        "list": {},
+        "additionalDirectories": {}
+      },
+      "auth": {
+        "logout": {}
+      },
+      "_meta": {
+        "antigravity": {
+          "tier": true,
+          "systemPrompt": {
+            "append": true
+          }
+        }
+      }
+    }
+  },
+  "sessionId": "c67a2b6a-a0ed-4c66-987a-c9e74c6370c3",
+  "modes": {
+    "currentModeId": "default",
+    "availableModes": [
+      {
+        "id": "default",
+        "name": "Default",
+        "description": "Ask before edits and commands, per your permission settings."
+      },
+      {
+        "id": "accept-edits",
+        "name": "Accept edits",
+        "description": "Approve file edits in the workspace without asking."
+      },
+      {
+        "id": "auto",
+        "name": "Auto",
+        "description": "Approve edits and safe commands; ask before irreversible actions."
+      },
+      {
+        "id": "plan",
+        "name": "Plan",
+        "description": "Plan carefully before executing a task."
+      }
+    ]
+  },
+  "sessionMode": "auto",
+  "modeSet": {},
+  "stopReason": "end_turn",
+  "usage": {
+    "inputTokens": 31370,
+    "outputTokens": 281,
+    "cachedReadTokens": 49852,
+    "cachedWriteTokens": 0,
+    "thoughtTokens": 107,
+    "totalTokens": 81503
+  },
+  "finalText": "Created [p0c-auto-cancel.txt](file:///E:/dsh-workspace/将谷歌反重力作为子代理/docs/evidence/phase0/capsule/p0c-auto-cancel.txt) with content `AUTO_CANCEL_TEST`.",
+  "permissionRequests": [],
+  "updateCount": 16,
+  "exitCode": 0,
+  "stderrTail": ""
+}

@@ -1,0 +1,140 @@
+{
+  "schema": "phase0.acp-handshake/v1",
+  "timestamp": "2026-12-07T02:03:55.625Z",
+  "durationMs": 15288,
+  "timedOut": false,
+  "agy": "C:\\Users\\TBQ\\AppData\\Local\\agy\\bin\\agy.exe",
+  "agyVersion": "1.5.25",
+  "cwd": "E:\\dsh-workspace\\将谷歌反重力作为子代理\\docs\\evidence\\p1c\\c3-concurrency\\capsule-A",
+  "permission": "allow_once",
+  "promptSha256": "4759498ac2a719c619e2c8cf8ee60af2d2407425e95d308eb208425b2a6d427a",
+  "promptBytes": 6,
+  "protocolVersion": 1,
+  "initialize": {
+    "protocolVersion": 1,
+    "authMethods": [
+      {
+        "id": "oauth-personal",
+        "name": "Log in with Google",
+        "description": "Log in with your Google account"
+      },
+      {
+        "id": "oauth-business",
+        "name": "Log in with Gemini Enterprise",
+        "description": "Log in with your Gemini Enterprise account"
+      },
+      {
+        "id": "gemini-api-key",
+        "name": "Gemini API key",
+        "description": "Use an API key with Gemini Developer API"
+      },
+      {
+        "id": "agent-platform",
+        "name": "Gemini Enterprise Agent Platform",
+        "description": "Use Gemini Enterprise Agent Platform (formerly Vertex AI) with Application Default Credentials"
+      }
+    ],
+    "agentCapabilities": {
+      "loadSession": true,
+      "load_session": true,
+      "promptCapabilities": {
+        "image": true,
+        "audio": false,
+        "embeddedContext": true
+      },
+      "sessionCapabilities": {
+        "resume": {},
+        "close": {},
+        "load": {},
+        "list": {},
+        "additionalDirectories": {},
+        "fork": {}
+      },
+      "session_capabilities": {
+        "resume": {},
+        "close": {},
+        "load": {},
+        "list": {},
+        "additionalDirectories": {},
+        "fork": {}
+      },
+      "auth": {
+        "logout": {}
+      },
+      "_meta": {
+        "antigravity": {
+          "tier": true,
+          "systemPrompt": {
+            "append": true
+          },
+          "autoReview": true
+        }
+      }
+    }
+  },
+  "sessionId": "a6208ab5-0ff9-4ca4-ba9f-d9fae6bc8abf",
+  "modes": {
+    "currentModeId": "default",
+    "availableModes": [
+      {
+        "id": "default",
+        "name": "Default",
+        "description": "Ask before edits and commands, per your permission settings."
+      },
+      {
+        "id": "accept-edits",
+        "name": "Accept edits",
+        "description": "Approve file edits in the workspace without asking."
+      },
+      {
+        "id": "auto",
+        "name": "Auto",
+        "description": "Approve edits and safe commands; ask before irreversible actions."
+      },
+      {
+        "id": "plan",
+        "name": "Plan",
+        "description": "Plan carefully before executing a task."
+      }
+    ]
+  },
+  "sessionMode": null,
+  "cancelAfterMs": 0,
+  "cancelSentAt": null,
+  "cancelSettledAt": null,
+  "cancelLatencyMs": null,
+  "cancelError": null,
+  "stopReason": "end_turn",
+  "usage": {
+    "inputTokens": 28646,
+    "outputTokens": 279,
+    "cachedReadTokens": 24348,
+    "cachedWriteTokens": 0,
+    "thoughtTokens": 185,
+    "totalTokens": 53273
+  },
+  "finalText": "It looks like your message only says **\"Create\"**, and the current workspace (`capsule-A`) is empty.\n\nWhat would you like me to create? Please share the file name, project type, or requirements so I can get started.",
+  "permissionRequests": [
+    {
+      "sessionId": "a6208ab5-0ff9-4ca4-ba9f-d9fae6bc8abf",
+      "toolCallId": "call_15014755551746043234",
+      "kind": "execute",
+      "title": "Get-ChildItem -Force",
+      "options": [
+        {
+          "optionId": "allow",
+          "name": "Allow",
+          "kind": "allow_once"
+        },
+        {
+          "optionId": "deny",
+          "name": "Deny",
+          "kind": "reject_once"
+        }
+      ]
+    }
+  ],
+  "updateCount": 12,
+  "exitCode": 0,
+  "stderrTail": ""
+}

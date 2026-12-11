@@ -1,0 +1,24 @@
+{
+  "timestamp": "2026-12-02T17:02:48.9043389+08:00",
+  "agy_path": "C:\\Users\\TBQ\\AppData\\Local\\agy\\bin\\agy.exe",
+  "results": [
+    {
+      "command": "agy --version",
+      "exit_code": 0,
+      "stdout": "docs\\evidence\\phase0\\acp\\run-20261202-170242\\version.stdout.txt",
+      "stderr": "docs\\evidence\\phase0\\acp\\run-20261202-170242\\version.stderr.txt"
+    },
+    {
+      "command": "agy acp --help",
+      "exit_code": 0,
+      "stdout": "docs\\evidence\\phase0\\acp\\run-20261202-170242\\acp-help.stdout.txt",
+      "stderr": "docs\\evidence\\phase0\\acp\\run-20261202-170242\\acp-help.stderr.txt"
+    },
+    {
+      "command": "agy models",
+      "exit_code": 0,
+      "stdout": "docs\\evidence\\phase0\\acp\\run-20261202-170242\\models.stdout.txt",
+      "stderr": "docs\\evidence\\phase0\\acp\\run-20261202-170242\\models.stderr.txt"
+    }
+  ]
+}

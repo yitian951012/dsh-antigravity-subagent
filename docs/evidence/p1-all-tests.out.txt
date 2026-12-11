@@ -1,0 +1,53 @@
+
+> dsh-antigravity-subagent@0.1.0 test
+> node --test tests/skeleton.test.mjs tests/doctor-tool.test.mjs tests/headless.test.mjs tests/contracts.test.mjs
+
+✔ contract SUT: the pinned provider build under test is 0.2.3-alpha.3 (2.4851ms)
+✔ ACP success: only assistant text crosses the result boundary; tool traffic stays out (263.9968ms)
+ℹ artifacts: C:\Users\TBQ\AppData\Local\Temp\dsh-antigravity-subagent-contracts\2026-12-05T08-57-16-263Z\success-1
+✔ ACP cancel: aborted, protocol session/cancel sent, child reaped well under 15s (128.6933ms)
+✔ ACP permission reject: fixed policy/request/decision line and refusal stop (105.3114ms)
+✔ ACP permission allow: selects allow_once when it is the first allow option (105.6001ms)
+✔ KNOWN GAP: allow policy selects the first allow option, so allow_always outranks allow_once (94.2579ms)
+✔ ACP permission allow without any allow option: denied, never a fabricated grant (92.7564ms)
+✔ ACP permission + max_turn_requests: failure line, then fixed permission line, stopReason error (94.7576ms)
+✔ ACP concurrency: two runs keep separate sessions, prompts, and cwds (121.5634ms)
+✔ ACP cwd: the requested workspace reaches both the process and ACP session/new (93.537ms)
+✔ P1-D spawn failure: fixed process/process-start diagnostic, no path leak (3.0434ms)
+✔ P1-D initialize failure: fixed initialize/process-exit diagnostic with the exit code (90.4052ms)
+✔ P1-D newSession failure: fixed new-session/process-exit diagnostic (86.4986ms)
+✔ P1-D auth missing: fixed new-session/process-exit, child auth text and token never leak (94.623ms)
+✔ P1-D protocol violation: a session without an id maps to new-session/protocol (94.7263ms)
+✔ P1-D protocol garbage: malformed child output maps to initialize/process-exit (77.6023ms)
+✔ P1-D early exit: a child exiting before initialize maps to initialize/process-exit (78.7309ms)
+✔ P1-D prompt failure: result errors with fixed process diagnostic, partial text kept, no task leak (81.9871ms)
+✔ P1-D invalid cwd: configuration failure before spawn, no path in the message (1.6888ms)
+✔ ACP stopReason mapping table matches the documented closed union (411.5258ms)
+✔ registers antigravity_doctor tool with a JSON result (778.7055ms)
+✔ stream-json success: prompt via stdin, flags, schema, usage and scrubbed env (233.0113ms)
+✔ structured_output that violates the requested schema is failed (218.3127ms)
+✔ --mode passes only documented agy values and rejects default (311.2861ms)
+✔ plain JSON output envelope is accepted (203.6771ms)
+✔ non-zero agy exit is failed and keeps the child exit code (204.5199ms)
+✔ invalid JSON on stdout is failed, not a success (208.2458ms)
+✔ timeout kills the fake agy process tree and maps to timeout (1526.0419ms)
+✔ soft-deny is blocked even when agy exits 0 with SUCCESS (192.626ms)
+✔ workspace must be absolute and must exist (180.687ms)
+✔ missing agy executable is failed with an actionable AGY_BIN hint (90.8336ms)
+✔ authentication failure is blocked, not failed/timeout (190.4477ms)
+✔ authentication prompt that hangs is blocked on timeout, not timeout (1511.42ms)
+✔ --help documents the required flags and exit codes (93.2858ms)
+✔ package.json declares a DSH bundle with exact provider pin (1.9695ms)
+✔ cordis.patch.yml wires ACP provider and subagent tool (0.763ms)
+✔ index.js exposes a loadable Cordis plugin stub (0.4189ms)
+✔ skill has frontmatter and six-section body (0.4332ms)
+✔ doctor script exists and is JSON-capable (0.3629ms)
+✔ README keeps status honest (0.7299ms)
+ℹ tests 40
+ℹ suites 0
+ℹ pass 40
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5364.9332

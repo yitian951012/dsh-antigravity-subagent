@@ -1,0 +1,12 @@
+{
+  "ok": false,
+  "status": "rejected",
+  "conversationId": null,
+  "output": "",
+  "structured": null,
+  "usage": null,
+  "denied": false,
+  "softDenied": false,
+  "exitCode": null,
+  "diagnostic": "--workspace must be an absolute path. Fix: pass --workspace with an absolute directory (for example E:\\work\\capsule)"
+}

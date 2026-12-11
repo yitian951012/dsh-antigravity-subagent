@@ -1,0 +1,9 @@
+{
+  "ok": false,
+  "stopReason": "end_turn",
+  "finalText": "The content of [note.txt](file:///E:/dsh-workspace/将谷歌反重力作为子代理/docs/evidence/p2/timing/capsule/note.txt) is:\n\n`TIMING_CANARY_4F2B`\n\nDONE",
+  "sessionId": "defad454-5f87-4354-9709-374edff27c21",
+  "permissionRequests": 0,
+  "exitCode": 0,
+  "evidence": "E:\\dsh-workspace\\将谷歌反重力作为子代理\\docs\\evidence\\p2\\timing\\run-1"
+}

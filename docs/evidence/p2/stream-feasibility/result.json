@@ -1,0 +1,14 @@
+{
+  "schema": "phase0.acp-handshake/v1",
+  "timestamp": "2026-12-10T04:56:22.042Z",
+  "durationMs": 20216,
+  "timedOut": false,
+  "agy": "C:\\Users\\TBQ\\AppData\\Local\\agy\\bin\\agy.exe",
+  "agyVersion": "1.5.27",
+  "cwd": "E:\\dsh-workspace\\将谷歌反重力作为子代理\\docs\\evidence\\p2\\stream-feasibility\\capsule",
+  "permission": "allow_once",
+  "error": "Authentication required",
+  "stderrTail": "",
+  "permissionRequests": [],
+  "updateCount": 0
+}

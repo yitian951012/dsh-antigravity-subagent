@@ -1,0 +1,5 @@
+@deepseek-ai/dsh-subagent-acp@0.2.3-alpha.3
+└─┬ dsh-antigravity-subagent
+  └── dsh-profile-agy-p1f-clean (dependencies)
+
+Found 1 version of @deepseek-ai/dsh-subagent-acp

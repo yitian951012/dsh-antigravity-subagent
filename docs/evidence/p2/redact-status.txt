@@ -1,0 +1,25 @@
+file:///E:/dsh-workspace/%E5%B0%86%E8%B0%B7%E6%AD%8C%E5%8F%8D%E9%87%8D%E5%8A%9B%E4%BD%9C%E4%B8%BA%E5%AD%90%E4%BB%A3%E7%90%86/dsh-antigravity-subagent/tests/unit/redact.test.mjs:14
+  redactNormalizedEvent,
+  ^^^^^^^^^^^^^^^^^^^^^
+SyntaxError: The requested module '../../lib/redact.mjs' does not provide an export named 'redactNormalizedEvent'
+    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)
+    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)
+    at async node:internal/modules/esm/loader:647:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.22.3
+✖ tests\unit\redact.test.mjs (72.8301ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 77.722
+
+✖ failing tests:
+
+test at tests\unit\redact.test.mjs:1:1
+✖ tests\unit\redact.test.mjs (72.8301ms)
+  'test failed'

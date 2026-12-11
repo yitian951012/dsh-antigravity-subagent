@@ -1,0 +1,61 @@
+[
+  {
+    "id": "dsh-antigravity-subagent@0.1.0",
+    "name": "dsh-antigravity-subagent",
+    "version": "0.1.0",
+    "size": 8015,
+    "unpackedSize": 18863,
+    "shasum": "1e949737ddf9fdf972095a126382c33a26035db7",
+    "integrity": "sha512-oIUPH2MexABAXYOSzyksXvKpX0gieakbXzsLoEKoCGyv8iyAaLCfq6ThxajS+OuO1teqhsfRiWnTsZ0yfp2CWg==",
+    "filename": "dsh-antigravity-subagent-0.1.0.tgz",
+    "files": [
+      {
+        "path": "README.md",
+        "size": 2905,
+        "mode": 420
+      },
+      {
+        "path": "cordis.patch.yml",
+        "size": 3983,
+        "mode": 420
+      },
+      {
+        "path": "index.js",
+        "size": 1377,
+        "mode": 420
+      },
+      {
+        "path": "package.json",
+        "size": 871,
+        "mode": 420
+      },
+      {
+        "path": "scripts/doctor-lib.mjs",
+        "size": 2935,
+        "mode": 420
+      },
+      {
+        "path": "scripts/doctor.mjs",
+        "size": 694,
+        "mode": 420
+      },
+      {
+        "path": "skills/antigravity-delegate/SKILL.md",
+        "size": 3120,
+        "mode": 420
+      },
+      {
+        "path": "tests/doctor-tool.test.mjs",
+        "size": 967,
+        "mode": 420
+      },
+      {
+        "path": "tests/skeleton.test.mjs",
+        "size": 2011,
+        "mode": 420
+      }
+    ],
+    "entryCount": 9,
+    "bundled": []
+  }
+]

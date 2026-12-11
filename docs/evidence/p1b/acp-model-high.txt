@@ -1,0 +1,2 @@
+I1203 23:19:11.203966      83 config_options.go:220] Setting default model override: Gemini 4 Hydrogen (High)
+I1203 23:19:11.203966      83 session_handlers.go:291] Advertising available models to client: current=gemini-4-hydrogen-high, count=4

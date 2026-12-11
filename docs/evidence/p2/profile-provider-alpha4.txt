@@ -1,0 +1,3 @@
+'pnpm' is not recognized as an internal or external command,
+operable program or batch file.
+Command failed with exit code 1: pnpm add "@deepseek-ai/dsh-subagent-acp@0.2.3-alpha.4"dsh: plugin command failed; diagnostics: C:\Users\TBQ\.dsh\profiles\agy-p1\.plugin-manager\logs\operation-TNcl8E\pnpm.log

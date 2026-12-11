@@ -1,0 +1,12 @@
+{
+  "timestamp": "2026-12-02T17:04:49.4413689+08:00",
+  "duration_ms": 16594,
+  "exit_code": 0,
+  "format": "json",
+  "timeout_s": 120,
+  "agy_path": "C:\\Users\\TBQ\\AppData\\Local\\agy\\bin\\agy.exe",
+  "prompt_sha256": "CA080BC65F8C150B2B8EB9C5754EC87F3C2F7B779AE7691148B0FD9912A3A62E",
+  "prompt_bytes": 24,
+  "stdout_path": "docs\\evidence\\phase0\\headless\\run-20261202-170449\\stdout.txt",
+  "stderr_path": "docs\\evidence\\phase0\\headless\\run-20261202-170449\\stderr.txt"
+}

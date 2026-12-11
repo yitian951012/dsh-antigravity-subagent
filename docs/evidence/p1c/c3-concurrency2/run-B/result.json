@@ -1,0 +1,140 @@
+{
+  "schema": "phase0.acp-handshake/v1",
+  "timestamp": "2026-12-07T02:06:12.684Z",
+  "durationMs": 11584,
+  "timedOut": false,
+  "agy": "C:\\Users\\TBQ\\AppData\\Local\\agy\\bin\\agy.exe",
+  "agyVersion": "1.5.25",
+  "cwd": "E:\\dsh-workspace\\将谷歌反重力作为子代理\\docs\\evidence\\p1c\\c3-concurrency2\\capsule-B",
+  "permission": "allow_once",
+  "promptSha256": "3bc1496aa4600865eda78b2dd2a5aa6f2597587d6edf101120f107e292b750d4",
+  "promptBytes": 154,
+  "protocolVersion": 1,
+  "initialize": {
+    "protocolVersion": 1,
+    "authMethods": [
+      {
+        "id": "oauth-personal",
+        "name": "Log in with Google",
+        "description": "Log in with your Google account"
+      },
+      {
+        "id": "oauth-business",
+        "name": "Log in with Gemini Enterprise",
+        "description": "Log in with your Gemini Enterprise account"
+      },
+      {
+        "id": "gemini-api-key",
+        "name": "Gemini API key",
+        "description": "Use an API key with Gemini Developer API"
+      },
+      {
+        "id": "agent-platform",
+        "name": "Gemini Enterprise Agent Platform",
+        "description": "Use Gemini Enterprise Agent Platform (formerly Vertex AI) with Application Default Credentials"
+      }
+    ],
+    "agentCapabilities": {
+      "loadSession": true,
+      "load_session": true,
+      "promptCapabilities": {
+        "image": true,
+        "audio": false,
+        "embeddedContext": true
+      },
+      "sessionCapabilities": {
+        "resume": {},
+        "close": {},
+        "load": {},
+        "list": {},
+        "additionalDirectories": {},
+        "fork": {}
+      },
+      "session_capabilities": {
+        "resume": {},
+        "close": {},
+        "load": {},
+        "list": {},
+        "additionalDirectories": {},
+        "fork": {}
+      },
+      "auth": {
+        "logout": {}
+      },
+      "_meta": {
+        "antigravity": {
+          "tier": true,
+          "systemPrompt": {
+            "append": true
+          },
+          "autoReview": true
+        }
+      }
+    }
+  },
+  "sessionId": "f57c6dcc-6d1f-47ee-b4ba-1344d13d96f5",
+  "modes": {
+    "currentModeId": "default",
+    "availableModes": [
+      {
+        "id": "default",
+        "name": "Default",
+        "description": "Ask before edits and commands, per your permission settings."
+      },
+      {
+        "id": "accept-edits",
+        "name": "Accept edits",
+        "description": "Approve file edits in the workspace without asking."
+      },
+      {
+        "id": "auto",
+        "name": "Auto",
+        "description": "Approve edits and safe commands; ask before irreversible actions."
+      },
+      {
+        "id": "plan",
+        "name": "Plan",
+        "description": "Plan carefully before executing a task."
+      }
+    ]
+  },
+  "sessionMode": null,
+  "cancelAfterMs": 0,
+  "cancelSentAt": null,
+  "cancelSettledAt": null,
+  "cancelLatencyMs": null,
+  "cancelError": null,
+  "stopReason": "end_turn",
+  "usage": {
+    "inputTokens": 29042,
+    "outputTokens": 240,
+    "cachedReadTokens": 24800,
+    "cachedWriteTokens": 0,
+    "thoughtTokens": 85,
+    "totalTokens": 54082
+  },
+  "finalText": "DONE: `E:\\dsh-workspace\\将谷歌反重力作为子代理\\docs\\evidence\\p1c\\c3-concurrency2\\capsule-B` (created [marker-B.txt](file:///E:/dsh-workspace/将谷歌反重力作为子代理/docs/evidence/p1c/c3-concurrency2/capsule-B/marker-B.txt)).",
+  "permissionRequests": [
+    {
+      "sessionId": "f57c6dcc-6d1f-47ee-b4ba-1344d13d96f5",
+      "toolCallId": "call_1024838510339720313",
+      "kind": "edit",
+      "title": "File marker-B.txt",
+      "options": [
+        {
+          "optionId": "allow",
+          "name": "Allow",
+          "kind": "allow_once"
+        },
+        {
+          "optionId": "deny",
+          "name": "Deny",
+          "kind": "reject_once"
+        }
+      ]
+    }
+  ],
+  "updateCount": 14,
+  "exitCode": 0,
+  "stderrTail": ""
+}

@@ -1,0 +1,7 @@
+✓ Lockfile passes supply-chain policies (verified 2s ago)
+Already up to date
+
+dependencies:
+- dsh-antigravity-subagent
+
+Done in 407ms using pnpm v11.28.5

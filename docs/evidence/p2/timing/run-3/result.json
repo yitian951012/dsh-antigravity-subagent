@@ -1,0 +1,153 @@
+{
+  "schema": "phase0.acp-handshake/v1",
+  "timestamp": "2026-12-10T07:16:55.603Z",
+  "durationMs": 11609,
+  "timedOut": false,
+  "agy": "C:\\Users\\TBQ\\AppData\\Local\\agy\\bin\\agy.exe",
+  "agyVersion": "1.5.27",
+  "cwd": "E:\\dsh-workspace\\将谷歌反重力作为子代理\\docs\\evidence\\p2\\timing\\capsule",
+  "permission": "allow_once",
+  "promptSha256": "c9c789ced63e51ac4c0ef2207df0ef4e24914eb502e0f6819243e43d704a1de4",
+  "promptBytes": 54,
+  "protocolVersion": 1,
+  "initialize": {
+    "protocolVersion": 1,
+    "authMethods": [
+      {
+        "id": "oauth-personal",
+        "name": "Log in with Google",
+        "description": "Log in with your Google account"
+      },
+      {
+        "id": "oauth-business",
+        "name": "Log in with Gemini Enterprise",
+        "description": "Log in with your Gemini Enterprise account"
+      },
+      {
+        "id": "gemini-api-key",
+        "name": "Gemini API key",
+        "description": "Use an API key with Gemini Developer API"
+      },
+      {
+        "id": "agent-platform",
+        "name": "Gemini Enterprise Agent Platform",
+        "description": "Use Gemini Enterprise Agent Platform (formerly Vertex AI) with Application Default Credentials"
+      }
+    ],
+    "agentCapabilities": {
+      "loadSession": true,
+      "load_session": true,
+      "promptCapabilities": {
+        "image": true,
+        "audio": true,
+        "embeddedContext": true
+      },
+      "sessionCapabilities": {
+        "resume": {},
+        "close": {},
+        "load": {},
+        "list": {},
+        "additionalDirectories": {},
+        "fork": {}
+      },
+      "session_capabilities": {
+        "resume": {},
+        "close": {},
+        "load": {},
+        "list": {},
+        "additionalDirectories": {},
+        "fork": {}
+      },
+      "mcpCapabilities": {
+        "http": true
+      },
+      "mcp_capabilities": {
+        "http": true
+      },
+      "auth": {
+        "logout": {}
+      },
+      "_meta": {
+        "antigravity": {
+          "tier": true,
+          "systemPrompt": {
+            "append": true
+          },
+          "autoReview": true
+        }
+      }
+    }
+  },
+  "sessionId": "4f66dbc1-231f-4935-b0ec-534ef2aa87eb",
+  "modes": {
+    "currentModeId": "default",
+    "availableModes": [
+      {
+        "id": "default",
+        "name": "Default",
+        "description": "Ask before edits and commands, per your permission settings."
+      },
+      {
+        "id": "accept-edits",
+        "name": "Accept edits",
+        "description": "Approve file edits in the workspace without asking."
+      },
+      {
+        "id": "auto",
+        "name": "Auto",
+        "description": "Approve edits and safe commands; ask before irreversible actions."
+      },
+      {
+        "id": "plan",
+        "name": "Plan",
+        "description": "Plan carefully before executing a task."
+      }
+    ]
+  },
+  "sessionMode": null,
+  "cancelAfterMs": 0,
+  "cancelSentAt": null,
+  "cancelSettledAt": null,
+  "cancelLatencyMs": null,
+  "cancelError": null,
+  "stopReason": "end_turn",
+  "usage": {
+    "inputTokens": 29011,
+    "outputTokens": 187,
+    "cachedReadTokens": 24782,
+    "cachedWriteTokens": 0,
+    "thoughtTokens": 82,
+    "totalTokens": 53980
+  },
+  "finalText": "The content of [note.txt](file:///E:/dsh-workspace/将谷歌反重力作为子代理/docs/evidence/p2/timing/capsule/note.txt) is:\n\n`TIMING_CANARY_4F2B`\n\nDONE",
+  "permissionRequests": [],
+  "updateCount": 11,
+  "streamStats": {
+    "firstEventMs": 3297,
+    "lastEventMs": 11604,
+    "spanMs": 8307,
+    "kinds": {
+      "available_commands_update": 1,
+      "usage_update": 3,
+      "session_info_update": 1,
+      "tool_call": 1,
+      "tool_call_update": 1,
+      "agent_message_chunk": 4
+    },
+    "arrivalMs": [
+      3297,
+      3297,
+      5167,
+      7599,
+      7603,
+      7606,
+      11266,
+      11341,
+      11410,
+      11434,
+      11604
+    ]
+  },
+  "exitCode": 0,
+  "stderrTail": ""
+}

@@ -1,0 +1,31 @@
+{
+  "ok": true,
+  "timestamp": "2026-12-05T08:38:53.411Z",
+  "checks": [
+    {
+      "name": "node",
+      "ok": true,
+      "detail": "v24.22.3"
+    },
+    {
+      "name": "dsh",
+      "ok": true,
+      "detail": "0.2.3-alpha.3"
+    },
+    {
+      "name": "agy-path",
+      "ok": true,
+      "detail": "C:\\Users\\TBQ\\AppData\\Local\\agy\\bin\\agy.exe"
+    },
+    {
+      "name": "agy-version",
+      "ok": true,
+      "detail": "1.5.23"
+    },
+    {
+      "name": "agy-acp",
+      "ok": true,
+      "detail": "ACP help exit 0"
+    }
+  ]
+}

@@ -1,0 +1,176 @@
+[
+  {
+    "id": "dsh-antigravity-subagent@0.1.0",
+    "name": "dsh-antigravity-subagent",
+    "version": "0.1.0",
+    "size": 143560,
+    "unpackedSize": 519491,
+    "shasum": "092c3f3745ff4afa86cdc0da81726a795adac16c",
+    "integrity": "sha512-Y3W/KCjbQ1iRwBgp6vDbGkyTQQK00PNVa5kCqacub2rMvMIq8HXfUn+KirhjE0pww5ncidTmHYO36vSkllqUvQ==",
+    "filename": "dsh-antigravity-subagent-0.1.0.tgz",
+    "files": [
+      {
+        "path": "README.md",
+        "size": 19824,
+        "mode": 420
+      },
+      {
+        "path": "client/client.js",
+        "size": 72384,
+        "mode": 420
+      },
+      {
+        "path": "cordis.patch.yml",
+        "size": 4141,
+        "mode": 420
+      },
+      {
+        "path": "index.js",
+        "size": 34633,
+        "mode": 420
+      },
+      {
+        "path": "lib/acp/normalize.mjs",
+        "size": 16035,
+        "mode": 420
+      },
+      {
+        "path": "lib/live/runner.mjs",
+        "size": 35488,
+        "mode": 420
+      },
+      {
+        "path": "lib/quota.mjs",
+        "size": 10954,
+        "mode": 420
+      },
+      {
+        "path": "lib/redact.mjs",
+        "size": 38007,
+        "mode": 420
+      },
+      {
+        "path": "lib/runs/ring.mjs",
+        "size": 5629,
+        "mode": 420
+      },
+      {
+        "path": "lib/runs/store.mjs",
+        "size": 17208,
+        "mode": 420
+      },
+      {
+        "path": "package.json",
+        "size": 1245,
+        "mode": 420
+      },
+      {
+        "path": "scripts/agy-headless.mjs",
+        "size": 39283,
+        "mode": 420
+      },
+      {
+        "path": "scripts/doctor-lib.mjs",
+        "size": 2935,
+        "mode": 420
+      },
+      {
+        "path": "scripts/doctor.mjs",
+        "size": 694,
+        "mode": 420
+      },
+      {
+        "path": "skills/antigravity-delegate/SKILL.md",
+        "size": 3120,
+        "mode": 420
+      },
+      {
+        "path": "tests/contracts.test.mjs",
+        "size": 23157,
+        "mode": 420
+      },
+      {
+        "path": "tests/doctor-tool.test.mjs",
+        "size": 967,
+        "mode": 420
+      },
+      {
+        "path": "tests/fake-acp.mjs",
+        "size": 11727,
+        "mode": 420
+      },
+      {
+        "path": "tests/fixtures/fake-agy.mjs",
+        "size": 885,
+        "mode": 420
+      },
+      {
+        "path": "tests/fixtures/peer/dsh-subagent.mjs",
+        "size": 4403,
+        "mode": 420
+      },
+      {
+        "path": "tests/fixtures/peer/dsh-timeout.mjs",
+        "size": 489,
+        "mode": 420
+      },
+      {
+        "path": "tests/fixtures/provider-harness.mjs",
+        "size": 17518,
+        "mode": 420
+      },
+      {
+        "path": "tests/headless.test.mjs",
+        "size": 15310,
+        "mode": 420
+      },
+      {
+        "path": "tests/skeleton.test.mjs",
+        "size": 2011,
+        "mode": 420
+      },
+      {
+        "path": "tests/unit/client.test.mjs",
+        "size": 14255,
+        "mode": 420
+      },
+      {
+        "path": "tests/unit/normalize.test.mjs",
+        "size": 17124,
+        "mode": 420
+      },
+      {
+        "path": "tests/unit/quota.test.mjs",
+        "size": 13886,
+        "mode": 420
+      },
+      {
+        "path": "tests/unit/redact.test.mjs",
+        "size": 31768,
+        "mode": 420
+      },
+      {
+        "path": "tests/unit/ring.test.mjs",
+        "size": 7183,
+        "mode": 420
+      },
+      {
+        "path": "tests/unit/routes.test.mjs",
+        "size": 23313,
+        "mode": 420
+      },
+      {
+        "path": "tests/unit/runner.test.mjs",
+        "size": 18920,
+        "mode": 420
+      },
+      {
+        "path": "tests/unit/store.test.mjs",
+        "size": 14995,
+        "mode": 420
+      }
+    ],
+    "entryCount": 32,
+    "bundled": []
+  }
+]

@@ -1,0 +1,93 @@
+# dsh-antigravity-subagent · Phase 1 P1-A skeleton
+#
+# This patch is intentionally minimal:
+# - host root: official ACP provider (antigravity)
+# - preset: subagent_antigravity + skill + base tools
+#
+# Command resolution (P1-E):
+# - AGY_BIN if set (absolute path or a name on PATH);
+# - else %LOCALAPPDATA%\agy\bin\agy.exe on Windows when LOCALAPPDATA exists;
+# - else `agy` from PATH (non-Windows or an agy already on PATH).
+# The value is a quoted !!js expression so YAML does not split on the
+# backslashes/operators. Do not set `permission: allow` here; ACP writes are
+# not part of the read channel.
+- insert:
+    - id: subagent-acp-antigravity
+      name: '@deepseek-ai/dsh-subagent-acp'
+      config:
+        providerName: antigravity
+        command: !!js "process.env.AGY_BIN || (process.env.LOCALAPPDATA ? process.env.LOCALAPPDATA + '\\\\agy\\\\bin\\\\agy.exe' : 'agy')"
+        args: ['--model', 'gemini-4-hydrogen-high', 'acp', '--sandbox', '--disable-telemetry']
+        permission: reject
+        disposeEofGraceMs: 6000
+        disposeGraceMs: 3000
+
+    - id: antigravity-subagent-plugin
+      name: 'dsh-antigravity-subagent'
+
+    - id: preset-antigravity-subagent
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: antigravity-subagent
+        name: Antigravity 子代理
+        description: 把自包含的只读/评审任务交给本机 Antigravity；写入走 headless，不走 ACP。
+        order: 7
+        plugins:
+          - id: agent-instructions
+            name: '@deepseek-ai/dsh-agent-instructions'
+            config:
+              maxBytes: 65536
+          - id: time-context
+            name: '@deepseek-ai/dsh-time-context'
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              prefix: |-
+                你是 Antigravity 委派模式的编排者。子代理看不到本会话，prompt 必须自包含（目标、路径、约束、验收判据、输出格式）。
+                ACP 只读通道的 `permission: reject` 不是只读保证；只在 default 模式 + 胶囊 cwd + 后置断言下使用。
+                写入任务不要走 ACP，改用 headless 工具/脚本，并在 worktree 中执行。
+                子代理只回最终文本；它的一切结论都是候选，必须由你独立校验后才能报告。
+          - id: tool-pwsh
+            name: '@deepseek-ai/dsh-tool-pwsh'
+            disabled: !!js process.platform !== 'win32'
+          - id: tool-bash
+            name: '@deepseek-ai/dsh-tool-bash'
+            disabled: !!js process.platform === 'win32'
+          - id: tool-fs
+            name: '@deepseek-ai/dsh-tool-fs'
+            config:
+              applyPatch: false
+          - id: tool-fs-search
+            name: '@deepseek-ai/dsh-tool-fs-search'
+            config:
+              sampleOverCapGlobResults: false
+          - id: tool-jobs
+            name: '@deepseek-ai/dsh-tool-jobs'
+          - id: tool-todo
+            name: '@deepseek-ai/dsh-tool-todo'
+            config:
+              allowParallelInProgress: true
+          - id: tool-ask-user
+            name: '@deepseek-ai/dsh-tool-ask-user'
+          - id: tool-web
+            name: '@deepseek-ai/dsh-tool-web'
+            config:
+              fetch: true
+              searchTimeoutMs: 60000
+          - id: present
+            name: '@deepseek-ai/dsh-tool-present'
+          - id: skill-filesystem
+            name: '@deepseek-ai/dsh-skill-filesystem'
+            config:
+              customSkillDirs:
+                - !!js process.getBuiltinModule('node:path').join(process.getBuiltinModule('node:path').dirname(process.getBuiltinModule('node:module').createRequire(baseUrl).resolve('dsh-antigravity-subagent/package.json')), 'skills')
+          - id: tool-skill
+            name: '@deepseek-ai/dsh-tool-skill'
+          - id: tool-subagent-antigravity
+            name: '@deepseek-ai/dsh-tool-subagent'
+            config:
+              provider: antigravity
+              toolName: subagent_antigravity
+              modelSelection: false
+              modelDiscovery: false
+              maxDepth: provider-managed

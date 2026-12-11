@@ -1,0 +1,1 @@
+agy-headless: failed: agy was not found (AGY_NOT_FOUND). Fix: set AGY_BIN to the absolute path of agy.exe, or install Antigravity CLI so %LOCALAPPDATA%\agy\bin\agy.exe exists.

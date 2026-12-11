@@ -1,0 +1,9 @@
+{
+  "ok": false,
+  "stopReason": "cancelled",
+  "finalText": "",
+  "sessionId": "de9a1431-05ea-4e76-b6c2-077468102134",
+  "permissionRequests": 1,
+  "exitCode": 0,
+  "evidence": "E:\\dsh-workspace\\将谷歌反重力作为子代理\\docs\\evidence\\p1c\\c2-cancel"
+}

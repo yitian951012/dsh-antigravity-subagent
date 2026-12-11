@@ -1,0 +1,12 @@
+{
+  "ok": false,
+  "status": "rejected",
+  "conversationId": null,
+  "output": "",
+  "structured": null,
+  "usage": null,
+  "denied": false,
+  "softDenied": false,
+  "exitCode": null,
+  "diagnostic": "--schema is not valid JSON. Fix: pass an inline JSON object (quoted) or the path to a valid .json schema file"
+}

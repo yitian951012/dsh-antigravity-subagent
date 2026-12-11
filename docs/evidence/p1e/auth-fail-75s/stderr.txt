@@ -1,0 +1,1 @@
+agy-headless: blocked: Antigravity reported an authentication/permission failure before producing a result (AGY_NOT_AUTHENTICATED or AGY_PERMISSION_DENIED). Fix: run `agy` interactively and sign in, or adjust agy permissions; this adapter never reads or forwards credentials.

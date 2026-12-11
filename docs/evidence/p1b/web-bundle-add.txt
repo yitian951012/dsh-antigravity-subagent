@@ -1,0 +1,13 @@
+Progress: resolved 1, reused 0, downloaded 0, added 0
+[WARN] Issues with peer dependencies found. Run "pnpm peers check" to list them.
+Packages: +8
+++++++++
+Packages are hard linked from the content-addressable store to the virtual store.
+  Content-addressable store is at: C:\Users\TBQ\AppData\Local\pnpm\store\v11
+  Virtual store is at:             node_modules/.pnpm
+Progress: resolved 8, reused 8, downloaded 0, added 8, done
+
+dependencies:
++ dsh-antigravity-subagent dsh-antigravity-subagent@file:E:/dsh-workspace/将谷歌反重力作为子代理/dsh-antigravity-subagent
+
+Done in 635ms using pnpm v11.28.5

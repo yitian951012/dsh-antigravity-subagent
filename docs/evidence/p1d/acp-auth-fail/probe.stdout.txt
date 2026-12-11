@@ -1,0 +1,6 @@
+{
+  "ok": false,
+  "permissionRequests": 0,
+  "evidence": "E:\\dsh-workspace\\将谷歌反重力作为子代理\\docs\\evidence\\p1d\\acp-auth-fail",
+  "error": "Authentication required"
+}

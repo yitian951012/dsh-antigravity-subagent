@@ -1,0 +1,19 @@
+
+> dsh-antigravity-subagent@0.1.0 test
+> node --test tests/skeleton.test.mjs tests/doctor-tool.test.mjs
+
+✔ registers antigravity_doctor tool with a JSON result (486.4437ms)
+✔ package.json declares a DSH bundle with exact provider pin (1.1103ms)
+✔ cordis.patch.yml wires ACP provider and subagent tool (0.3186ms)
+✔ index.js exposes a loadable Cordis plugin stub (0.2418ms)
+✔ skill has frontmatter and six-section body (0.3111ms)
+✔ doctor script exists and is JSON-capable (0.2129ms)
+✔ README keeps status honest (0.2608ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 561.5523

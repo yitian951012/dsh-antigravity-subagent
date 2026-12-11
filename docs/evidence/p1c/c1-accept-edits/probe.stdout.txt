@@ -1,0 +1,9 @@
+{
+  "ok": false,
+  "stopReason": "end_turn",
+  "finalText": "Created [c1-accept.txt](file:///E:/dsh-workspace/将谷歌反重力作为子代理/docs/evidence/p1c/capsule-a/c1-accept.txt) in the current working directory with content `C1_ACCEPT`.",
+  "sessionId": "456c2d34-f829-4c68-940a-47517c6aacc2",
+  "permissionRequests": 0,
+  "exitCode": 0,
+  "evidence": "E:\\dsh-workspace\\将谷歌反重力作为子代理\\docs\\evidence\\p1c\\c1-accept-edits"
+}

@@ -1,0 +1,1 @@
+agy-headless: rejected: --schema is not valid JSON. Fix: pass an inline JSON object (quoted) or the path to a valid .json schema file

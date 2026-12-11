@@ -1,0 +1,43 @@
+{
+  "name": "dsh-antigravity-subagent",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "DSH bundle: official Google Antigravity as a read-only subagent via ACP; writes via headless.",
+  "license": "UNLICENSED",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client/client.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "cordis.patch.yml",
+    "index.js",
+    "lib",
+    "client",
+    "skills",
+    "scripts",
+    "tests",
+    "README.md"
+  ],
+  "engines": {
+    "dsh": ">=0.2.3-alpha.4 <0.3.0-0",
+    "node": "^24.22.3 || >=26.13.1"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web"
+    }
+  },
+  "scripts": {
+    "test": "node --test tests/skeleton.test.mjs tests/doctor-tool.test.mjs tests/headless.test.mjs tests/contracts.test.mjs tests/unit/normalize.test.mjs tests/unit/ring.test.mjs tests/unit/quota.test.mjs tests/unit/redact.test.mjs tests/unit/store.test.mjs tests/unit/runner.test.mjs tests/unit/routes.test.mjs tests/unit/client.test.mjs",
+    "doctor": "node scripts/doctor.mjs",
+    "pack:dry": "npm pack --dry-run --json"
+  },
+  "dependencies": {
+    "@deepseek-ai/dsh-subagent-acp": "0.2.3-alpha.4"
+  }
+}

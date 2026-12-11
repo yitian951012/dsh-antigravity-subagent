@@ -1,0 +1,1 @@
+agy-headless: timeout: Antigravity run timed out after 5000ms (AGY_TIMEOUT). Fix: increase --timeout (max 3600s), split the task, or check quota; verify no agy process remains.

@@ -1,0 +1,51 @@
+agy-headless · run official Antigravity CLI headless, return one JSON envelope
+
+Usage:
+  node scripts/agy-headless.mjs --task <text> --workspace <absolute-dir> [options]
+
+Required:
+  --task <text>          Self-contained prompt. It is sent to agy on stdin as a
+                         stream-json user event and is never placed in argv.
+  --workspace <dir>      Absolute existing directory; becomes agy child cwd.
+                         The directory is not a security boundary by itself.
+
+Options:
+  --model <slug>         Model slug from `agy models` (default: agy settings).
+  --effort <level>       low | medium | high | xhigh | max (default: agy settings).
+  --timeout <duration>   Default 300s, max 3600s. Accepts 200ms, 30s, 5m, 1h.
+  --schema <json|file>   JSON Schema passed to agy --json-schema; inline JSON or
+                         an existing .json file path. Output is checked against it.
+  --conversation <id>    Resume an existing agy conversation (same workspace).
+  --mode <mode>          accept-edits | auto | plan. Omit to use agy's own
+                         setting (since 1.5.7 often auto, not a read-only guarantee).
+                         There is no `default` value; set agentMode in agy settings to pin it.
+  --no-sandbox           Disable agy terminal sandbox (not recommended).
+  --json                 Print exactly one JSON envelope on stdout; no colors/ANSI.
+  -h, --help             Show this help.
+
+Output envelope:
+  {ok,status,conversationId,output,structured,usage,denied,softDenied,exitCode,diagnostic}
+  status: succeeded_candidate | failed | rejected | timeout | blocked | cancelled
+
+Exit codes:
+  0  succeeded_candidate (evidence only; run your own post-assertions)
+  1  failed (spawn/protocol/non-zero/unknown result, empty or invalid output)
+  2  rejected (bad CLI arguments, relative/missing workspace, bad schema)
+  3  timeout (watchdog fired or agy reported DEADLINE_EXCEEDED)
+  4  blocked (authentication/quota/permission denied or soft-deny)
+  130 cancelled (SIGINT/SIGTERM)
+
+Notes:
+  - soft-deny means agy exited 0 but a tool needed approval; it is never success.
+  - usage is agy cumulative conversation usage, not per-turn wall-clock duration.
+  - envelope exitCode is agy child exit code; the wrapper exit code is the status mapping above.
+  - This adapter does not read credentials and passes a minimal child env.
+  - It does not prove the task is done; verify files/diffs/commands separately.
+
+Examples:
+  node scripts/agy-headless.mjs --task "Review README, return JSON {ok:boolean}" \
+    --workspace "E:\work\capsule" --json --schema '{"type":"object","required":["ok"]}'
+  node scripts/agy-headless.mjs --task "Reply exactly: OK" \
+    --workspace "E:\work\capsule" --conversation <id> --model gemini-4-hydrogen-high --json
+
+Prompt transport: stdin (stream-json user event). No shell. No task text in argv.

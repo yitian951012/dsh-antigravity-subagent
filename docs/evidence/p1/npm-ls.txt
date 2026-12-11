@@ -1,0 +1,3 @@
+dsh-profile-agy-p1@ C:\Users\TBQ\.dsh\profiles\agy-p1
+`-- dsh-antigravity-subagent@0.1.0 invalid: "file:E:/dsh-workspace/将谷歌反重力作为子代理/dsh-antigravity-subagent" from the root project
+

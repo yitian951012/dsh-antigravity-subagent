@@ -1,0 +1,18 @@
+{
+  "ok": true,
+  "status": "succeeded_candidate",
+  "conversationId": "ed04744e-1ca6-4d08-947e-f674caf101a3",
+  "output": "The command returned status code `200`.\n",
+  "structured": null,
+  "usage": {
+    "input_tokens": 31713,
+    "output_tokens": 481,
+    "thinking_tokens": 316,
+    "cache_read_tokens": 50356,
+    "total_tokens": 32194
+  },
+  "denied": false,
+  "softDenied": false,
+  "exitCode": 0,
+  "diagnostic": null
+}

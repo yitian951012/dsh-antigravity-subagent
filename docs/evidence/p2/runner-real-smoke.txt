@@ -1,0 +1,4 @@
+SHORT {"status":"ended","stop":"end_turn","run":"ended","events":9,"usage":{"used":27091,"size":1048576},"title":"Reading Note.txt Content"}
+KINDS {"notice":1,"usage":3,"meta":1,"tool":2,"message":2}
+FINAL "The exact content of [note.txt](file:///C:/Users/TBQ/AppData/Local/Temp/agy-runner-capsule/note.txt) is:\n\n`SMOKE_CANARY_"
+CANCEL {"ok":true,"status":"cancelled","stop":"cancelled","run":"cancelled","latencyMs":177}

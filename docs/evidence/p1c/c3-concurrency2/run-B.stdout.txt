@@ -1,0 +1,9 @@
+{
+  "ok": false,
+  "stopReason": "end_turn",
+  "finalText": "DONE: `E:\\dsh-workspace\\灏嗚胺姝屽弽閲嶅姏浣滀负瀛愪唬鐞哱\docs\\evidence\\p1c\\c3-concurrency2\\capsule-B` (created [marker-B.txt](file:///E:/dsh-workspace/灏嗚胺姝屽弽閲嶅姏浣滀负瀛愪唬鐞?docs/evidence/p1c/c3-concurrency2/capsule-B/marker-B.txt)).",
+  "sessionId": "f57c6dcc-6d1f-47ee-b4ba-1344d13d96f5",
+  "permissionRequests": 1,
+  "exitCode": 0,
+  "evidence": "E:\\dsh-workspace\\灏嗚胺姝屽弽閲嶅姏浣滀负瀛愪唬鐞哱\docs\\evidence\\p1c\\c3-concurrency2\\run-B"
+}
