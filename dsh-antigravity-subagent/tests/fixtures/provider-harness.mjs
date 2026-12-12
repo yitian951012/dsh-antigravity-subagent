@@ -44,6 +44,23 @@ function looksLikeProviderDir(dir) {
   return typeof dir === 'string' && dir.length > 0 && fs.existsSync(path.join(dir, 'lib', 'index.js'))
 }
 
+function pinnedProviderVersion() {
+  try {
+    const pkg = JSON.parse(fs.readFileSync(path.join(PACKAGE_ROOT, 'package.json'), 'utf8'))
+    return pkg?.dependencies?.['@deepseek-ai/dsh-subagent-acp'] ?? null
+  } catch {
+    return null
+  }
+}
+
+function providerVersionAt(dir) {
+  try {
+    return JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8')).version ?? null
+  } catch {
+    return null
+  }
+}
+
 /** Resolve the provider package: explicit env, plugin-local node_modules, then DSH profiles. */
 function resolveProviderDir() {
   const candidates = []
@@ -58,11 +75,16 @@ function resolveProviderDir() {
     }
     candidates.push(path.join(homeDir, 'node_modules', '@deepseek-ai', 'dsh-subagent-acp'))
   }
-  const found = candidates.find(looksLikeProviderDir)
+  const usable = candidates.filter(looksLikeProviderDir)
+  const pin = pinnedProviderVersion()
+  // Prefer the build that matches the plugin's exact pin; profiles may lag a
+  // release behind (alphabetical scan would otherwise pick a stale one).
+  const found = (pin ? usable.find((dir) => providerVersionAt(dir) === pin) : undefined)
+    ?? usable[0]
   if (found === undefined) {
     throw new Error(
       'contract tests need the real pinned ACP provider package; set DSH_ACP_PROVIDER_DIR '
-      + 'or install @deepseek-ai/dsh-subagent-acp@0.2.3-alpha.3 into dsh-antigravity-subagent/node_modules. '
+      + `or install @deepseek-ai/dsh-subagent-acp@${pin ?? '<pinned version>'} into dsh-antigravity-subagent/node_modules. `
       + `Probed: ${candidates.join(' | ')}`,
     )
   }

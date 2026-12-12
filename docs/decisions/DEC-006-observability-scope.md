@@ -2,9 +2,9 @@
 id: DEC-006
 title: 只读观测面（实时可视化 + 登录/配额状态）范围登记
 kind: decision
-status: draft
-date: 2026-12-10
-authority: human-approved-required
+status: signed
+date: 2026-12-12
+signed_by: 用户
 approver: 用户
 related: [DEC-001, DEC-003, GATE-G2, G3]
 ---
@@ -45,4 +45,6 @@ related: [DEC-001, DEC-003, GATE-G2, G3]
 
 ## 签认
 
-- 2026-12-10：agent 起草；**待用户签认**。未签认前只做可行性探针与计划，不实现 UI。
+- 2026-12-12：用户通过选项确认 **「签认只读观测面」**。
+- 同时确认：思考片段**默认不下发、按 run 显式开启**；1.0.0 范围包含 P2（O-15/17/18/19）；交付形态为**本地 bundle 1.0.0 + GitHub**，不发布 npm。
+- 观测面限制维持：UI 只读、不批准权限、不改 ACP 参数、不回灌 agent；唯一控制为取消。

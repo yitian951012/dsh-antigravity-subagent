@@ -5,12 +5,22 @@
  *   1. the read-only HTTP routes the panel polls:
  *        GET  /antigravity/runs
  *        GET  /antigravity/runs/:id?after=N
+ *        GET  /antigravity/runs/:id/events        (text/event-stream, O-13)
  *        GET  /antigravity/quota
  *        POST /antigravity/runs/:id/cancel   (requires `X-DSH-Action: cancel`)
  *      mounted on `ctx.webServer` so the Host listener, its TLS and its
  *      authentication stay the only network surface — no self-made listener,
  *      no token in a URL.
  *   2. the `antigravity_doctor` (read-only) and `antigravity_live` tools.
+ *
+ * The event stream is an *additional* transport, never a replacement: the polling
+ * route keeps working, so a client can fall back to it (and a proxy that buffers
+ * `text/event-stream` cannot hide the run). Frame contract, which the panel may rely on:
+ *   `id: <seq>` + `data: <redacted JSON envelope>`   one frame per event, so the
+ *                                                    browser resends Last-Event-ID
+ *   `event: hello` / `event: gap`                    control frames, not on `onmessage`
+ *   `: connected` / `: heartbeat <ms>` / `: closing slow client`   keep-alive comments
+ *   `retry: 3000`                                    reconnect pacing, sent once
  *
  * Deliberate design points:
  *  - Routes are *registered* synchronously and dependencies are imported
@@ -27,7 +37,9 @@
  *
  * Config (all optional):
  *   agyPath, model, cwd, timeoutMs      — runner settings (agyPath also used by the quota probe)
- *   storeOptions                        — createRunStore({...}) options
+ *   storeOptions                        — createRunStore({...}) options, incl. snapshotPath (O-17)
+ *   sse                                 — event-stream tuning: heartbeatMs (15000), tickMs (250),
+ *                                         maxPendingBytes (1MB), maxBatch (500)
  *   store, runner, runnerFactory, quotaProbe, audit
  *                                       — injection seams for tests / host embedding;
  *                                         production leaves them undefined
@@ -52,6 +64,17 @@ const MAX_USAGE_STDERR_BYTES = 64 * 1024
 /** Retry a failed lazy import after this long, so a module added later is picked up. */
 const DEPENDENCY_RETRY_MS = 5_000
 const AUDIT_LIMIT = 200
+
+/** O-13: keep-alive comment frame cadence on an idle stream. */
+const DEFAULT_SSE_HEARTBEAT_MS = 15_000
+/** How often the stream drains the run store for events it has not sent yet. */
+const DEFAULT_SSE_TICK_MS = 250
+/** A client that lets this much output back up is gone; close instead of buffering. */
+const DEFAULT_SSE_MAX_PENDING_BYTES = 1024 * 1024
+/** Events written per drain page (the store's own page size is 500). */
+const DEFAULT_SSE_MAX_BATCH = 500
+/** `retry:` hint so a dropped EventSource reconnects in 3s, not the browser default. */
+const SSE_RETRY_MS = 3_000
 
 /**
  * Child environment allowlist for `agy usage --json`.
@@ -104,6 +127,25 @@ const CHILD_ENV_ALLOWLIST = new Set(
 // ---------------------------------------------------------------------------
 
 const isObject = (value) => typeof value === 'object' && value !== null && !Array.isArray(value)
+
+/** A positive integer, or the default when the config value is absent/junk. */
+function positiveInt(value, fallback) {
+  return Number.isFinite(value) && value > 0 ? Math.trunc(value) : fallback
+}
+
+/**
+ * Event-stream timing knobs. Exposed mainly so a test can compress 15s to 15ms
+ * without fake timers; production passes nothing and gets the documented defaults.
+ */
+function normalizeSseOptions(raw) {
+  const source = isObject(raw) ? raw : {}
+  return {
+    heartbeatMs: positiveInt(source.heartbeatMs, DEFAULT_SSE_HEARTBEAT_MS),
+    tickMs: positiveInt(source.tickMs, DEFAULT_SSE_TICK_MS),
+    maxPendingBytes: positiveInt(source.maxPendingBytes, DEFAULT_SSE_MAX_PENDING_BYTES),
+    maxBatch: positiveInt(source.maxBatch, DEFAULT_SSE_MAX_BATCH),
+  }
+}
 
 /** One-line, capped text for messages. Never used to carry a stack trace. */
 function oneLine(value, maxLength = 200) {
@@ -161,25 +203,60 @@ async function redactRunSummary(run) {
   return out
 }
 
+/**
+ * The envelope sent when the egress redactor itself is unavailable or threw. It says
+ * nothing about the event beyond "there is one" — the stream keeps its shape, the
+ * content never leaks.
+ */
+function withheldEnvelope(extra) {
+  return {
+    v: 1,
+    kind: 'unknown',
+    payload: { withheld: true },
+    redactions: [{ field: 'event', why: 'redaction_unavailable', hits: 1 }],
+    ...extra,
+  }
+}
+
+/** Load the egress redactor once per call site. `null` means "fail closed". */
+async function loadRedactor() {
+  try {
+    const module = await import('./lib/redact.mjs')
+    return typeof module?.redactNormalizedEvent === 'function' ? module.redactNormalizedEvent : null
+  } catch {
+    return null
+  }
+}
+
+/**
+ * One event → one wire envelope. This is the single place both transports (polling and
+ * SSE) pass through, so a future field cannot reach one and skip the other.
+ * Thought text stays withheld; a tool title degrades to argv0 inside redact.mjs.
+ */
+function wireEvent(redactNormalizedEvent, event, workspace) {
+  const seq = Number.isFinite(event?.seq) ? event.seq : null
+  const t = Number.isFinite(event?.t) ? event.t : null
+  if (typeof redactNormalizedEvent !== 'function') return withheldEnvelope({ seq, t })
+  try {
+    const envelope = redactNormalizedEvent(event, { workspace, includeThought: false })
+    const out = { ...envelope, seq, t }
+    if (!Array.isArray(out.redactions)) out.redactions = []
+    return out
+  } catch {
+    // Never echo the error: it may contain the very fields we are hiding.
+    return withheldEnvelope({ seq, t })
+  }
+}
+
 async function redactEventList(events, run) {
   if (!Array.isArray(events) || events.length === 0) return []
-  let redactNormalizedEvent
-  try {
-    ;({ redactNormalizedEvent } = await import('./lib/redact.mjs'))
-  } catch {
-    return []
-  }
+  const redactor = await loadRedactor()
+  // Polling fails closed by dropping the page: the client can retry, and a page of
+  // withheld envelopes would look like an empty run.
+  if (redactor === null) return []
   const workspace = typeof run?.workspace === 'string' ? run.workspace : undefined
   const out = []
-  for (const event of events) {
-    try {
-      const envelope = redactNormalizedEvent(event, { workspace, includeThought: false })
-      out.push({ ...envelope, seq: event?.seq ?? null, t: event?.t ?? null })
-    } catch {
-      // One hostile event must not fail the whole page.
-      out.push({ v: 1, kind: 'unknown', payload: { withheld: true }, redactions: [], seq: event?.seq ?? null, t: event?.t ?? null })
-    }
-  }
+  for (const event of events) out.push(wireEvent(redactor, event, workspace))
   return out
 }
 
@@ -285,12 +362,48 @@ function invalidAfterResponse(raw) {
   }
 }
 
+function invalidLastEventIdResponse(raw) {
+  return {
+    code: 'invalid_last_event_id',
+    message: `Last-Event-ID must be the seq of a delivered frame (got ${JSON.stringify(oneLine(raw, 40))})`,
+    hint: 'omit the header on a first connection — EventSource sets it from the last id: line it received',
+  }
+}
+
 function runNotFoundResponse(runId) {
   return {
     code: 'run_not_found',
     message: `no run with id "${oneLine(runId, 80)}" is tracked by this Host`,
     hint: 'GET /antigravity/runs lists the runs that still exist; finished runs are evicted after a while, so refresh the panel',
   }
+}
+
+/**
+ * `Last-Event-ID: <seq>` — what EventSource resends automatically after a drop. An
+ * empty header is "no cursor"; anything non-numeric is a 400 like a bad `after=`,
+ * because silently replaying the whole log would hide the client bug.
+ */
+function lastEventIdOf(req) {
+  const raw = readHeader(req, 'last-event-id').trim()
+  if (raw === '') return { ok: true, value: null }
+  if (!/^\d+$/.test(raw)) return { ok: false, raw }
+  const value = Number(raw)
+  if (!Number.isSafeInteger(value)) return { ok: false, raw }
+  return { ok: true, value }
+}
+
+/**
+ * The stream cursor. `Last-Event-ID` wins over `?after=`: it is the more specific
+ * signal (the browser knows exactly which frame it last delivered), and a URL is
+ * often reused verbatim across reconnects.
+ */
+function parseSseCursor(req, url) {
+  const query = parseAfter(url)
+  if (!query.ok) return { ...query, source: 'after' }
+  const header = lastEventIdOf(req)
+  if (!header.ok) return { ...header, source: 'last-event-id' }
+  if (header.value !== null) return { ok: true, after: header.value, source: 'last-event-id' }
+  return { ok: true, after: query.after, source: 'after' }
 }
 
 function toolError(code, message, hint) {
@@ -487,10 +600,36 @@ function createDependencies(settings, log) {
       }
       store = created
       storeFailure = null
+      logRestoredStore(created)
       return store
     } catch (error) {
       storeFailure = { error, at: Date.now() }
       throw dependencyError('store_unavailable', error)
+    }
+  }
+
+  /**
+   * One line about the snapshot on first use: an operator wants to know that last
+   * night's runs came back, and that a corrupt file was skipped instead of silently.
+   */
+  function logRestoredStore(created) {
+    if (typeof created?.persistence !== 'function') return
+    try {
+      const state = created.persistence()
+      if (state === null || typeof state !== 'object') return
+      const loaded = isObject(state.loaded) ? state.loaded : {}
+      if (loaded.runs > 0) {
+        log(
+          `restored ${loaded.runs} run(s) from the snapshot (${loaded.interrupted ?? 0} marked interrupted, ${loaded.events ?? 0} event(s))`,
+        )
+      }
+      if (state.lastError) {
+        log(
+          `snapshot ${oneLine(state.path, 200)} problem (${state.lastError.code}): ${oneLine(state.lastError.message, 160)} — ${loaded.runs ?? 0} run(s) restored from it`,
+        )
+      }
+    } catch {
+      /* reporting must never break the store */
     }
   }
 
@@ -566,7 +705,247 @@ function createDependencies(settings, log) {
     }
   }
 
-  return { audit, getStore, getQuotaProbe, getRunner, dispose }
+  return { audit, sse: normalizeSseOptions(settings.sse), getStore, getQuotaProbe, getRunner, dispose }
+}
+
+// ---------------------------------------------------------------------------
+// Event stream (contract §4 extension, plan O-13)
+// ---------------------------------------------------------------------------
+
+/**
+ * One `text/event-stream` connection for one run.
+ *
+ * The run store has no `subscribe()`, so the stream polls it on a short tick: that
+ * keeps one code path for a live run and a restored one, and a client that misses a
+ * tick still gets the events because the cursor is a `seq`, not a diff.
+ *
+ * Built to be closed from any side: the client (socket close), the plugin (unload),
+ * the store (error), or back-pressure. Every path goes through `close()`, which drops
+ * both timers and every listener it added, so an abandoned stream cannot keep a Host
+ * awake or keep polling a dead run.
+ *
+ * @param {{req:object, res:object, store:object, storeRun:object, runId:string,
+ *          cursor:number, options:object, redactor:Function|null,
+ *          sessions:Set<object>, log:Function}} params
+ * @returns {{closed:boolean, close:(reason?:string)=>void}}
+ */
+function openEventStream(params) {
+  const { req, res, store, storeRun, runId, options, redactor, sessions, log } = params
+  const workspace = typeof storeRun?.workspace === 'string' ? storeRun.workspace : undefined
+  const detachers = []
+  const state = {
+    closed: false,
+    cursor: Number.isFinite(params.cursor) ? Math.max(0, Math.trunc(params.cursor)) : 0,
+    close: null,
+  }
+  /** Frame-safe label: a restored run id is data from a file, never trusted to be clean. */
+  const runLabel = oneLine(runId, 80)
+  let heartbeatTimer = null
+  let tickTimer = null
+  let unflushed = 0
+
+  function listen(target, event, handler) {
+    if (!target || typeof target.on !== 'function') return
+    try {
+      target.on(event, handler)
+      detachers.push(() => {
+        try {
+          if (typeof target.removeListener === 'function') target.removeListener(event, handler)
+          else if (typeof target.off === 'function') target.off(event, handler)
+        } catch {
+          /* the socket is already gone */
+        }
+      })
+    } catch {
+      /* a partial fake response: the stream still works, it just misses a signal */
+    }
+  }
+
+  function close(reason) {
+    if (state.closed) return
+    state.closed = true
+    if (heartbeatTimer !== null) clearInterval(heartbeatTimer)
+    if (tickTimer !== null) clearInterval(tickTimer)
+    heartbeatTimer = null
+    tickTimer = null
+    for (const detach of detachers.splice(0)) detach()
+    sessions.delete(state)
+    try {
+      if (!res.writableEnded && !res.destroyed) {
+        // A slow client will never read its backlog: drop the socket rather than
+        // waiting for the OS to give up on it. Everything else closes politely.
+        if (reason === 'slow_client' && typeof res.destroy === 'function') res.destroy()
+        else res.end()
+      }
+    } catch {
+      /* the socket may already be destroyed */
+    }
+    // Losing a client is normal; a slow client, a store error or a plugin unload is not.
+    if (reason !== 'client_closed') log(`sse ${runId}: closed (${reason})`)
+  }
+  state.close = close
+  sessions.add(state)
+
+  /**
+   * Write one chunk and enforce the back-pressure budget. `res.write` returning false
+   * means the bytes are queued in the socket; if that queue would grow past the budget
+   * the client is not coming back, and buffering for it would cost the Host memory.
+   */
+  function write(chunk) {
+    if (state.closed) return false
+    const bytes = Buffer.byteLength(chunk, 'utf8')
+    let accepted
+    try {
+      accepted = res.write(chunk) !== false
+    } catch (error) {
+      close(`write_failed: ${oneLine(error?.message ?? error, 120)}`)
+      return false
+    }
+    unflushed = accepted ? 0 : unflushed + bytes
+    if (unflushed > options.maxPendingBytes) {
+      try {
+        res.write(`: closing slow client (${unflushed} bytes pending)\n\n`)
+      } catch {
+        /* the socket is already unusable */
+      }
+      close('slow_client')
+      return false
+    }
+    return true
+  }
+
+  function sendComment(text) {
+    return write(`: ${text}\n\n`)
+  }
+
+  function sendControl(event, payload) {
+    return write(`event: ${event}\ndata: ${JSON.stringify(payload)}\n\n`)
+  }
+
+  /** Send everything the client has not seen yet, then let the tick call us again. */
+  function drain() {
+    if (state.closed) return
+    // A run can be evicted while a panel is watching it. Heartbeating a run that no
+    // longer exists would look like "still running" forever, so hang up instead.
+    if (typeof store.get === 'function' && store.get(runId) === null) {
+      sendComment(`run ${runLabel} was evicted; closing`)
+      close('run_evicted')
+      return
+    }
+    // Bounded rounds per tick: a run that emitted a burst cannot monopolise the loop.
+    for (let round = 0; round < 4; round += 1) {
+      let page
+      try {
+        page = store.since(runId, state.cursor, options.maxBatch)
+      } catch (error) {
+        log(`sse ${runId}: store.since failed: ${oneLine(error?.message ?? error, 200)}`)
+        close('store_error')
+        return
+      }
+      if (!isObject(page)) return
+
+      if (page.gap === true) {
+        // The client's cursor fell out of the retained window. Say so on the stream
+        // instead of letting the timeline silently skip.
+        if (
+          !sendControl('gap', {
+            after: state.cursor,
+            firstSeq: Number.isFinite(page.firstSeq) ? page.firstSeq : null,
+            lastSeq: Number.isFinite(page.lastSeq) ? page.lastSeq : null,
+            dropped: Number.isFinite(page.dropped) ? page.dropped : 0,
+            hint: 'history before firstSeq was dropped; GET /antigravity/runs/:id resyncs the full tail',
+          })
+        ) {
+          return
+        }
+      }
+
+      const events = Array.isArray(page.events) ? page.events : []
+      if (events.length === 0) return
+      const cursorBefore = state.cursor
+      for (const event of events) {
+        const seq = Number.isFinite(event?.seq) ? event.seq : null
+        if (seq === null) continue
+        // `id:` is what makes the browser send Last-Event-ID on reconnect.
+        if (!write(`id: ${seq}\ndata: ${JSON.stringify(wireEvent(redactor, event, workspace))}\n\n`)) return
+        state.cursor = seq
+      }
+      // No usable seq in the page: do not spin on the same page every tick.
+      if (state.cursor === cursorBefore) return
+      if (events.length < options.maxBatch) return
+    }
+  }
+
+  // Listen before the first byte: a client that hangs up mid-handshake must still
+  // release the session (and its timers, created below).
+  listen(req, 'close', () => close('client_closed'))
+  listen(res, 'close', () => close('client_closed'))
+  listen(res, 'error', (error) => close(`response_error: ${oneLine(error?.message ?? error, 120)}`))
+  listen(res, 'drain', () => {
+    unflushed = 0
+  })
+
+  try {
+    const headers = {
+      'content-type': 'text/event-stream; charset=utf-8',
+      // no-transform keeps a compressing proxy from buffering the stream.
+      'cache-control': 'no-store, no-transform',
+      connection: 'keep-alive',
+      // nginx and friends: do not wait for a buffer to fill before flushing.
+      'x-accel-buffering': 'no',
+      'x-content-type-options': 'nosniff',
+    }
+    try {
+      res.writeHead(200, headers)
+    } catch {
+      // HTTP/2 forbids connection-specific headers; the stream works without them.
+      const withoutConnection = { ...headers }
+      delete withoutConnection.connection
+      res.writeHead(200, withoutConnection)
+    }
+    res.flushHeaders?.()
+    res.socket?.setNoDelay?.(true)
+  } catch (error) {
+    close(`handshake_failed: ${oneLine(error?.message ?? error, 120)}`)
+    return state
+  }
+
+  if (!write(`retry: ${SSE_RETRY_MS}\n\n`)) return state
+  if (!sendComment(`connected run=${runLabel} after=${state.cursor}`)) return state
+  if (
+    !sendControl('hello', {
+      ok: true,
+      runId,
+      status: typeof storeRun?.status === 'string' ? storeRun.status : 'unknown',
+      after: state.cursor,
+      lastSeq: Number.isFinite(storeRun?.lastSeq) ? storeRun.lastSeq : null,
+    })
+  ) {
+    return state
+  }
+
+  drain()
+  if (state.closed) return state
+
+  heartbeatTimer = setInterval(() => {
+    try {
+      sendComment(`heartbeat ${Date.now()}`)
+    } catch (error) {
+      close(`heartbeat_failed: ${oneLine(error?.message ?? error, 120)}`)
+    }
+  }, options.heartbeatMs)
+  heartbeatTimer.unref?.()
+
+  tickTimer = setInterval(() => {
+    try {
+      drain()
+    } catch (error) {
+      close(`drain_failed: ${oneLine(error?.message ?? error, 120)}`)
+    }
+  }, options.tickMs)
+  tickTimer.unref?.()
+
+  return state
 }
 
 // ---------------------------------------------------------------------------
@@ -574,6 +953,9 @@ function createDependencies(settings, log) {
 // ---------------------------------------------------------------------------
 
 function createRoutes(dependencies, log) {
+  /** Every open `text/event-stream` response, so unload can close them all. */
+  const sseSessions = new Set()
+
   /** Total: whatever happens, a route either answers or closes — it never hangs. */
   function refuseRoute(res, status, error) {
     if (!res || res.writableEnded || res.destroyed) return
@@ -711,6 +1093,54 @@ function createRoutes(dependencies, log) {
     sendJson(res, 200, { ok: result.ok !== false, accepted: result.accepted === true })
   }
 
+  /**
+   * GET /antigravity/runs/:id/events — the streaming transport for the panel (O-13).
+   *
+   * Returns as soon as the stream is primed; the response stays open and the session
+   * owns its own timers and teardown from there. A run that already finished still
+   * streams (the panel can read the tail), it just never emits anything new.
+   */
+  async function runEventStream(req, res, url, runId) {
+    if (
+      !requireMethod(
+        req,
+        res,
+        ['GET'],
+        'GET /antigravity/runs/:id/events streams events as text/event-stream; GET /antigravity/runs/:id returns one page as JSON',
+      )
+    ) {
+      return
+    }
+    const cursor = parseSseCursor(req, url)
+    if (!cursor.ok) {
+      sendError(
+        res,
+        400,
+        cursor.source === 'last-event-id' ? invalidLastEventIdResponse(cursor.raw) : invalidAfterResponse(cursor.raw),
+      )
+      return
+    }
+    const store = await dependencies.getStore()
+    const run = store.get(runId)
+    if (!run) {
+      sendError(res, 404, runNotFoundResponse(runId))
+      return
+    }
+    const redactor = await loadRedactor()
+    openEventStream({
+      req,
+      res,
+      store,
+      storeRun: run,
+      runId,
+      cursor: cursor.after,
+      options: dependencies.sse,
+      redactor,
+      sessions: sseSessions,
+      log,
+    })
+  }
+
   async function quota(req, res) {
     if (
       !requireMethod(req, res, ['GET'], 'GET /antigravity/quota returns the cached quota sample')
@@ -742,8 +1172,9 @@ function createRoutes(dependencies, log) {
       return
     }
     const cancelMatch = /^\/antigravity\/runs\/([^/]+)\/cancel$/.exec(pathname)
+    const eventsMatch = /^\/antigravity\/runs\/([^/]+)\/events$/.exec(pathname)
     const detailMatch = /^\/antigravity\/runs\/([^/]+)$/.exec(pathname)
-    const match = cancelMatch ?? detailMatch
+    const match = eventsMatch ?? cancelMatch ?? detailMatch
     if (!match) {
       sendError(res, 404, unknownEndpoint(pathname))
       return
@@ -767,7 +1198,9 @@ function createRoutes(dependencies, log) {
       })
       return
     }
-    if (cancelMatch) {
+    if (eventsMatch) {
+      await runEventStream(req, res, url, runId)
+    } else if (cancelMatch) {
       await cancelRun(req, res, runId)
     } else {
       await runDetail(req, res, url, runId)
@@ -778,7 +1211,7 @@ function createRoutes(dependencies, log) {
     sendError(res, 404, unknownEndpoint(requestUrl(req).pathname))
   }
 
-  return [
+  const routes = [
     // Static paths are exact matches; `:id` can only be expressed by owning the
     // `/antigravity/runs` prefix (the Host matches exact before longest prefix).
     { kind: 'exact', path: RUNS_PATH, handler: guard(listRuns) },
@@ -788,13 +1221,26 @@ function createRoutes(dependencies, log) {
     // instead of falling through to the SPA fallback with a 200 HTML page.
     { kind: 'prefix', path: NAMESPACE_PATH, handler: guard(unknownNamespace) },
   ]
+
+  return {
+    routes,
+    /**
+     * Close every open stream. Unloading the plugin must not leave a timer polling a
+     * store that no longer exists — that is the difference between a reloadable plugin
+     * and one that leaks a connection per reload.
+     */
+    dispose() {
+      for (const session of [...sseSessions]) session.close('plugin_unloaded')
+      sseSessions.clear()
+    },
+  }
 }
 
 function unknownEndpoint(pathname) {
   return {
     code: 'unknown_endpoint',
     message: `no antigravity endpoint at ${oneLine(pathname, 120)}`,
-    hint: 'available: GET /antigravity/runs, GET /antigravity/runs/:id?after=N, GET /antigravity/quota, POST /antigravity/runs/:id/cancel',
+    hint: 'available: GET /antigravity/runs, GET /antigravity/runs/:id?after=N, GET /antigravity/runs/:id/events (SSE), GET /antigravity/quota, POST /antigravity/runs/:id/cancel',
   }
 }
 
@@ -969,7 +1415,7 @@ export function apply(ctx, config) {
   // diagnostic fallback last. `tests/doctor-tool.test.mjs` captures the last
   // `tools.register` call, and the registry itself attaches no meaning to order.
   const tools = [createLiveTool(dependencies, log), createDoctorTool()]
-  const routes = createRoutes(dependencies, log)
+  const { routes, dispose: disposeRoutes } = createRoutes(dependencies, log)
 
   // Tools are the required service (`inject: ['tools']`); webServer is optional
   // so a headless composition without a GUI still loads this plugin.
@@ -993,6 +1439,8 @@ export function apply(ctx, config) {
       const disposers = routes.map((route) => webServer.register(route))
       return () => {
         for (const dispose of disposers.reverse()) safeCall(dispose)
+        // Open streams outlive the route table otherwise: close them on unload.
+        safeCall(disposeRoutes)
       }
     }, `${name}: routes`)
   }

@@ -1,6 +1,6 @@
 {
   "name": "dsh-antigravity-subagent",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "description": "DSH bundle: official Google Antigravity as a read-only subagent via ACP; writes via headless.",
@@ -33,7 +33,7 @@
     }
   },
   "scripts": {
-    "test": "node --test tests/skeleton.test.mjs tests/doctor-tool.test.mjs tests/headless.test.mjs tests/contracts.test.mjs tests/unit/normalize.test.mjs tests/unit/ring.test.mjs tests/unit/quota.test.mjs tests/unit/redact.test.mjs tests/unit/store.test.mjs tests/unit/runner.test.mjs tests/unit/routes.test.mjs tests/unit/client.test.mjs",
+    "test": "node --test tests/skeleton.test.mjs tests/doctor-tool.test.mjs tests/headless.test.mjs tests/contracts.test.mjs tests/unit/normalize.test.mjs tests/unit/ring.test.mjs tests/unit/quota.test.mjs tests/unit/redact.test.mjs tests/unit/store.test.mjs tests/unit/runner.test.mjs tests/unit/routes.test.mjs tests/unit/client.test.mjs tests/unit/persistence.test.mjs tests/unit/sse.test.mjs tests/unit/client-p2.test.mjs",
     "doctor": "node scripts/doctor.mjs",
     "pack:dry": "npm pack --dry-run --json"
   },

@@ -9,16 +9,673 @@ window.__ModuleLoader__.load({
     const PLUGIN_ID = 'dsh-antigravity-subagent'
     const PANEL_ID = 'antigravity'
     const PANEL_ORDER = 12
-    const PANEL_LABEL = '反重力'
+    const RUNS_PAGE_ID = 'antigravity-runs'
+    const RUNS_PAGE_ORDER = 13
     const ROUTE_BASE = '/antigravity'
     const POLL_ACTIVE_MS = 400
     const POLL_IDLE_MS = 3000
     const POLL_HIDDEN_MS = 15000
     const QUOTA_POLL_MS = 60000
     const MAX_VIEW_EVENTS = 4000
+    /** O-13: after this many consecutive SSE opens that never delivered, poll. */
+    const SSE_FAILURE_LIMIT = 2
+    const TOAST_LIMIT = 3
+    const DEFAULT_LOCALE = 'zh'
 
     const ACTIVE_RUN_STATUSES = ['starting', 'running', 'cancelling']
     const TERMINAL_TOOL_STATUSES = ['completed', 'failed', 'cancelled']
+
+    /* ------------------------------------------------------------------ *
+     * i18n (O-19). `client/i18n.mjs` is the source of truth; the Module
+     * Loader runs this bundle as a classic script, so the table is mirrored
+     * below. tests/unit/client-p2.test.mjs asserts the mirror is deep-equal,
+     * so the two can never drift.
+     * ------------------------------------------------------------------ */
+    const MESSAGES = {
+      zh: {
+        'panel.brand': '反重力',
+        'panel.subtitle': '实时观测',
+        'panel.sub': '只读通道：不批准权限、不改模式、不写文件；唯一控制是取消。',
+        'panel.aria': '反重力运行观测面板',
+        'panel.showThoughts': '显示思考',
+        'panel.hideThoughts': '隐藏思考',
+        'panel.refresh': '刷新',
+        'panel.view.list': '运行清单',
+        'panel.view.detail': '运行详情',
+        'panel.view.aria': '面板视图',
+        'nav.tab.title': '运行清单',
+        'nav.page.aria': '反重力运行清单',
+        'nav.page.title': '运行清单',
+        'nav.page.sub': '整页清单：状态 / 标题 / 耗时 / 用量，点一行进入详情。',
+        'list.title': '运行清单',
+        'list.aria': '运行清单表格',
+        'list.count': '{count} 次运行',
+        'list.loading': '读取运行列表…',
+        'list.error': '读取运行列表失败',
+        'list.retry': '重试',
+        'list.empty.title': '暂无运行',
+        'list.empty.hint': '先用 antigravity_live 工具启动一次只读运行；运行会出现在这里。',
+        'list.row.aria': '打开运行 {title} 的详情',
+        'list.row.open': '详情',
+        'list.col.status': '状态',
+        'list.col.title': '标题',
+        'list.col.duration': '耗时',
+        'list.col.usage': '用量',
+        'list.col.tools': '工具',
+        'list.col.messages': '消息',
+        'list.col.model': '模型',
+        'list.col.started': '开始',
+        'list.detail.hint': '详情在主面板；清单只读。',
+        'list.active': '当前',
+        'detail.empty.title': '选择一次运行',
+        'detail.empty.hint': '在运行清单里点一行，或用上面的 run 标签切换。',
+        'detail.crash.title': '面板数据残缺，已降级为空态',
+        'detail.crash.hint': '渲染异常被捕获，不影响其他面板；可点“刷新”重试。',
+        'detail.ending': '运行已结束：{status}',
+        'tabs.aria': '运行列表',
+        'tab.run': '运行 {suffix}',
+        'tab.untitled': '未命名运行',
+        'state.loading.title': '读取运行列表…',
+        'state.loading.hint': '正在向宿主读取 /antigravity/runs。',
+        'state.error.title': '读取运行列表失败',
+        'state.error.hint': '宿主没有回应 /antigravity/runs（路由未注册或未登录）。',
+        'state.retry': '重试',
+        'state.none.title': '暂无数据',
+        'state.empty.title': '暂无运行',
+        'state.empty.hint': '先用 antigravity_live 工具启动一次只读运行；事件会按 400ms / 3s / 15s 的节奏出现在这里。',
+        'state.select.title': '选择一次运行',
+        'state.select.hint': '上面的 run 标签会在新运行出现时自动切换；也可以手动点选。',
+        'state.crash.title': '面板数据残缺，已降级为空态',
+        'state.crash.hint': '渲染异常被捕获，不影响其他面板；可点“刷新”重试。',
+        'status.starting': '启动中',
+        'status.running': '运行中',
+        'status.cancelling': '取消中',
+        'status.ended': '已结束',
+        'status.failed': '失败',
+        'status.cancelled': '已取消',
+        'status.unknown': '未知状态',
+        'field.status': '状态',
+        'field.duration': '耗时',
+        'field.title': '标题',
+        'field.mode': '模式',
+        'field.context': '上下文',
+        'field.model': '模型',
+        'field.writePolicy': '写入策略',
+        'field.failure': '失败',
+        'field.running': '运行中',
+        'field.untitled': '（未命名运行）',
+        'statusbar.aria': '运行状态',
+        'status.failedNoStage': '运行失败（宿主未提供 stage/category）',
+        'warn.mode': '该模式下 permission=reject 不生效，写入未被阻断',
+        'fail.AGY_NOT_FOUND': '未找到 agy 可执行文件',
+        'fail.spawn_failed': '无法启动 agy',
+        'fail.handshake_timeout': 'ACP 握手超时',
+        'fail.protocol': 'ACP 协议错误',
+        'fail.cancelled': '已取消',
+        'fail.timeout': '运行超时',
+        'fail.ended': '已结束',
+        'fail.generic': '运行失败',
+        'tools.aria': '工具时间线',
+        'tools.title': '工具时间线 · {count}',
+        'tools.empty': '这次运行还没有工具调用。',
+        'tools.gap': '事件缺口 {count} 条',
+        'tools.gapSome': '事件缺口若干条',
+        'messages.aria': '消息流',
+        'messages.title': '消息流 · {count}',
+        'messages.waiting': '等待事件…',
+        'messages.empty': '这次运行没有消息正文。',
+        'messages.none': '还没有消息。',
+        'messages.hint': '思考默认折叠：点上方“显示思考”展开。服务端默认不下发思考正文，开启后仍可能只看到占位说明。',
+        'messages.thought': '思考',
+        'messages.message': '消息',
+        'messages.withheld': '（该段思考未下发：服务端按只读策略隐藏）',
+        'events.hint': '事件提示：{items}',
+        'notice.availableCommands': '可用命令 {count} 条（正文不显示）',
+        'notice.unknownUpdate': '未识别事件 {type}（已忽略）',
+        'notice.toolWithoutCallId': '收到无 callId 的工具事件（已忽略）',
+        'toolStatus.pending': '待定',
+        'toolStatus.in_progress': '进行中',
+        'toolStatus.completed': '完成',
+        'toolStatus.failed': '失败',
+        'toolStatus.cancelled': '已取消',
+        'toolStatus.unknown': '未知',
+        'toolKind.execute': '命令',
+        'toolKind.read': '读取',
+        'toolKind.edit': '编辑',
+        'toolKind.write': '写入',
+        'toolKind.delete': '删除',
+        'toolKind.move': '移动',
+        'toolKind.search': '搜索',
+        'toolKind.fetch': '抓取',
+        'toolKind.think': '思考',
+        'toolKind.task': '任务',
+        'toolKind.other': '工具',
+        'redact.thought_withheld': '思考未下发',
+        'redact.command_text': '命令文本不下发',
+        'redact.command_args': '命令参数不下发',
+        'redact.input_withheld': '工具输入不下发',
+        'redact.output_withheld': '工具输出不下发',
+        'redact.file_body': '文件正文不下发',
+        'redact.content_withheld': '内容不下发',
+        'redact.raw_withheld': '原始帧不下发',
+        'redact.bulk_body': '大块正文不下发',
+        'redact.secret_pattern': '密钥模式',
+        'redact.path_normalized': '路径归一',
+        'redact.path_outside_workspace': '越界路径',
+        'redact.control_chars': '控制字符',
+        'redact.truncated': '截断',
+        'redact.detail_dropped': '细节丢弃',
+        'redact.unknown': '未标注原因',
+        'redact.summary': '{label}×{hits}',
+        'toolRow.aria': '展开或折叠工具 {title}',
+        'toolRow.callId': '调用 ID',
+        'toolRow.kind': '类型 / 状态',
+        'toolRow.command': '命令',
+        'toolRow.commandText': '命令文本',
+        'toolRow.commandNote': '未下发：只保留 argv0 / 参数个数 / 指纹',
+        'toolRow.file': '文件',
+        'toolRow.locations': '位置',
+        'toolRow.input': '输入',
+        'toolRow.output': '输出',
+        'toolRow.redactions': '脱敏',
+        'toolRow.args': '{count} 个参数',
+        'toolRow.hash': '指纹 {hash}',
+        'toolRow.fallback': '工具调用',
+        'toolInput.command': '命令文本未下发（只保留 argv0 / 参数个数 / 指纹）',
+        'toolInput.raw': '原始参数 {bytes} 已裁剪',
+        'toolInput.fields': '字段：{fields}',
+        'toolInput.locations': '位置：{list}',
+        'toolInput.none': '—',
+        'toolOutput.truncated': '{text} …[已截断]',
+        'toolOutput.redacted': '输出已按策略裁剪（原始 {bytes}）',
+        'toolOutput.contentCut': '内容已按策略裁剪（原始 {bytes}）',
+        'toolOutput.none': '—',
+        'quota.aria': 'Antigravity 配额',
+        'quota.title': '配额',
+        'quota.health.ok': '正常',
+        'quota.health.unauth': '未登录 / 需验证',
+        'quota.health.error': '不可用',
+        'quota.window.5h': '5 小时',
+        'quota.window.weekly': '本周',
+        'quota.remaining': '{window}余量',
+        'quota.reset': '重置 {text}',
+        'quota.sampled': '采样 {time}',
+        'quota.sampledWithError': '采样 {time} · {error}',
+        'time.none': '—',
+        'time.soon': '即将重置',
+        'time.daysHours': '{days}天{hours}时',
+        'time.hoursMinutes': '{hours}时{minutes}分',
+        'time.minutesSeconds': '{minutes}分{seconds}秒',
+        'time.seconds': '{seconds}秒',
+        'time.secondsShort': '{seconds}s',
+        'time.minutesShort': '{minutes}m {seconds}s',
+        'time.hoursShort': '{hours}h {minutes}m',
+        'time.listSep': '、',
+        'time.humanSep': '、',
+        'cancel.aria': '确认取消运行',
+        'cancel.run': '取消运行',
+        'cancel.ask': '确认取消这次运行？取消会清理对应进程树。',
+        'cancel.back': '返回',
+        'cancel.confirm': '确认取消',
+        'cancel.busy': '取消中…',
+        'cancel.requested': '已请求取消，等待运行收尾',
+        'cancel.notAccepted': '宿主未接受取消请求',
+        'cancel.failed': '取消请求失败',
+        'cancel.failedHttp': '取消失败：HTTP {status}',
+        'cancel.readFailed': '取消状态读取失败',
+        'chip.title': '反重力运行中 · {elapsed} · 点击打开面板',
+        'chip.aria': '打开反重力面板（运行中 {elapsed}）',
+        'chip.running': '运行中',
+        'transport.sse': '传输：SSE 推送（连续失败 2 次自动降级为轮询）',
+        'transport.poll': '传输：轮询（{reason}）',
+        'transport.sseOpen': '传输：SSE 推送',
+        'transport.pollConnecting': '传输：轮询',
+        'transport.reason.nonLoopback': '非 loopback，SSE 可能被代理缓冲',
+        'transport.reason.unsupported': '浏览器不支持 EventSource',
+        'transport.reason.failed': 'SSE 连续失败，已降级',
+        'transport.reason.terminal': '运行已结束，不需要推送',
+        'transport.reason.manual': '已手动切回轮询',
+        'transport.fallbackNotice': 'SSE 不可用，已降级为轮询（不丢事件：after={after}）',
+        'transport.aria': '传输状态',
+        'foot.poll': '轮询节奏：活跃 {active}ms / 空闲 {idle}ms / 隐藏 {hidden}ms',
+        'foot.dedupe': '事件按 seq 去重、after=lastSeq 增量；工具按 callId 合并',
+        'foot.pollError': '轮询失败：{message}',
+        'poll.readRuns': '读取运行列表失败',
+        'poll.readEvents': '读取运行事件失败',
+        'poll.failed': '读取失败',
+        'http.auth': '宿主鉴权拒绝：当前页面不是已登录会话',
+        'http.failed': '取数失败：HTTP {status}',
+        'http.notJson': '响应不是 JSON（路由未注册，或返回了页面）',
+        'export.json': '导出 JSON',
+        'export.md': '导出 MD',
+        'export.aria': '导出运行记录',
+        'export.done': '已导出 {filename}',
+        'export.failed': '导出失败：{message}',
+        'export.error': '导出失败',
+        'export.unsupported': '当前环境不支持下载 Blob，已取消导出',
+        'export.title': '反重力运行记录',
+        'export.generatedAt': '导出时间',
+        'export.runId': '运行 ID',
+        'export.status': '状态',
+        'export.model': '模型',
+        'export.mode': '模式',
+        'export.startedAt': '开始时间',
+        'export.endedAt': '结束时间',
+        'export.duration': '耗时',
+        'export.usage': '上下文用量',
+        'export.counters': '计数（工具 / 消息 / 思考）',
+        'export.failure': '失败',
+        'export.events': '事件',
+        'export.tools': '工具调用',
+        'export.messages': '消息',
+        'export.thoughts': '思考（仅计数，不下发正文）',
+        'export.thoughtCount': '思考事件 {count} 条（按只读策略不导出正文）',
+        'export.noThoughts': '无思考事件',
+        'export.noMessages': '无消息正文',
+        'export.noTools': '无工具调用',
+        'export.toolCall': '工具 {index}',
+        'export.note': '本文件由面板前端生成；思考正文与命令参数按只读策略不导出。',
+        'export.unsupportedFormat': '不支持的导出格式：{format}',
+        'toast.aria': '反重力运行失败提示',
+        'toast.groupAria': '反重力失败提示（{count}）',
+        'toast.title': '运行失败',
+        'toast.body': '{title} · {reason}',
+        'toast.open': '查看该运行',
+        'toast.dismiss': '关闭',
+        'toast.more': '还有 {count} 条失败',
+      },
+      en: {
+        'panel.brand': 'Antigravity',
+        'panel.subtitle': 'Live observation',
+        'panel.sub': 'Read-only channel: no permission grants, no mode changes, no file writes; the only control is cancel.',
+        'panel.aria': 'Antigravity run observation panel',
+        'panel.showThoughts': 'Show thoughts',
+        'panel.hideThoughts': 'Hide thoughts',
+        'panel.refresh': 'Refresh',
+        'panel.view.list': 'Run list',
+        'panel.view.detail': 'Run detail',
+        'panel.view.aria': 'Panel view',
+        'nav.tab.title': 'Runs',
+        'nav.page.aria': 'Antigravity run list',
+        'nav.page.title': 'Run list',
+        'nav.page.sub': 'Full-page list: status / title / duration / usage. Click a row for the detail.',
+        'list.title': 'Run list',
+        'list.aria': 'Run list table',
+        'list.count': '{count} runs',
+        'list.loading': 'Reading runs…',
+        'list.error': 'Could not read the run list',
+        'list.retry': 'Retry',
+        'list.empty.title': 'No runs yet',
+        'list.empty.hint': 'Start a read-only run with the antigravity_live tool; it shows up here.',
+        'list.row.aria': 'Open the detail of run {title}',
+        'list.row.open': 'Detail',
+        'list.col.status': 'Status',
+        'list.col.title': 'Title',
+        'list.col.duration': 'Duration',
+        'list.col.usage': 'Usage',
+        'list.col.tools': 'Tools',
+        'list.col.messages': 'Messages',
+        'list.col.model': 'Model',
+        'list.col.started': 'Started',
+        'list.detail.hint': 'The detail lives in the main panel; the list is read-only.',
+        'list.active': 'current',
+        'detail.empty.title': 'Select a run',
+        'detail.empty.hint': 'Pick a row in the run list, or switch with the run tabs above.',
+        'detail.crash.title': 'Incomplete panel data — degraded to an empty state',
+        'detail.crash.hint': 'The render error was caught; other panels are unaffected. Use Refresh.',
+        'detail.ending': 'Run finished: {status}',
+        'tabs.aria': 'Run tabs',
+        'tab.run': 'Run {suffix}',
+        'tab.untitled': 'Untitled run',
+        'state.loading.title': 'Reading runs…',
+        'state.loading.hint': 'Reading /antigravity/runs from the Host.',
+        'state.error.title': 'Could not read the run list',
+        'state.error.hint': 'The Host did not answer /antigravity/runs (route missing or not signed in).',
+        'state.retry': 'Retry',
+        'state.none.title': 'No data',
+        'state.empty.title': 'No runs yet',
+        'state.empty.hint': 'Start a read-only run with the antigravity_live tool; events appear here at 400ms / 3s / 15s.',
+        'state.select.title': 'Select a run',
+        'state.select.hint': 'The run tabs switch automatically when a new run appears; you can also pick one.',
+        'state.crash.title': 'Incomplete panel data — degraded to an empty state',
+        'state.crash.hint': 'The render error was caught; other panels are unaffected. Use Refresh.',
+        'status.starting': 'Starting',
+        'status.running': 'Running',
+        'status.cancelling': 'Cancelling',
+        'status.ended': 'Ended',
+        'status.failed': 'Failed',
+        'status.cancelled': 'Cancelled',
+        'status.unknown': 'Unknown status',
+        'field.status': 'Status',
+        'field.duration': 'Duration',
+        'field.title': 'Title',
+        'field.mode': 'Mode',
+        'field.context': 'Context',
+        'field.model': 'Model',
+        'field.writePolicy': 'Write policy',
+        'field.failure': 'Failure',
+        'field.running': 'running',
+        'field.untitled': '(untitled run)',
+        'statusbar.aria': 'Run status',
+        'status.failedNoStage': 'Run failed (the Host provided no stage/category)',
+        'warn.mode': 'permission=reject does not apply in this mode; writes were not blocked',
+        'fail.AGY_NOT_FOUND': 'agy executable not found',
+        'fail.spawn_failed': 'could not spawn agy',
+        'fail.handshake_timeout': 'ACP handshake timed out',
+        'fail.protocol': 'ACP protocol error',
+        'fail.cancelled': 'cancelled',
+        'fail.timeout': 'run timed out',
+        'fail.ended': 'ended',
+        'fail.generic': 'run failed',
+        'tools.aria': 'Tool timeline',
+        'tools.title': 'Tool timeline · {count}',
+        'tools.empty': 'This run has no tool calls yet.',
+        'tools.gap': 'Event gap: {count}',
+        'tools.gapSome': 'Event gap: some events',
+        'messages.aria': 'Message stream',
+        'messages.title': 'Messages · {count}',
+        'messages.waiting': 'Waiting for events…',
+        'messages.empty': 'This run has no message text.',
+        'messages.none': 'No messages yet.',
+        'messages.hint': 'Thoughts are collapsed by default: use Show thoughts above. The server withholds thought text by default; even when shown you may only see a placeholder.',
+        'messages.thought': 'Thought',
+        'messages.message': 'Message',
+        'messages.withheld': '(this thought was withheld: the server hides it under the read-only policy)',
+        'events.hint': 'Event notices: {items}',
+        'notice.availableCommands': '{count} available commands (body not shown)',
+        'notice.unknownUpdate': 'unrecognized event {type} (ignored)',
+        'notice.toolWithoutCallId': 'a tool event without a callId arrived (ignored)',
+        'toolStatus.pending': 'pending',
+        'toolStatus.in_progress': 'running',
+        'toolStatus.completed': 'done',
+        'toolStatus.failed': 'failed',
+        'toolStatus.cancelled': 'cancelled',
+        'toolStatus.unknown': 'unknown',
+        'toolKind.execute': 'command',
+        'toolKind.read': 'read',
+        'toolKind.edit': 'edit',
+        'toolKind.write': 'write',
+        'toolKind.delete': 'delete',
+        'toolKind.move': 'move',
+        'toolKind.search': 'search',
+        'toolKind.fetch': 'fetch',
+        'toolKind.think': 'think',
+        'toolKind.task': 'task',
+        'toolKind.other': 'tool',
+        'redact.thought_withheld': 'thought withheld',
+        'redact.command_text': 'command text withheld',
+        'redact.command_args': 'command args withheld',
+        'redact.input_withheld': 'tool input withheld',
+        'redact.output_withheld': 'tool output withheld',
+        'redact.file_body': 'file body withheld',
+        'redact.content_withheld': 'content withheld',
+        'redact.raw_withheld': 'raw frame withheld',
+        'redact.bulk_body': 'bulk body withheld',
+        'redact.secret_pattern': 'secret pattern',
+        'redact.path_normalized': 'path normalized',
+        'redact.path_outside_workspace': 'path outside workspace',
+        'redact.control_chars': 'control characters',
+        'redact.truncated': 'truncated',
+        'redact.detail_dropped': 'detail dropped',
+        'redact.unknown': 'unlabelled reason',
+        'redact.summary': '{label}×{hits}',
+        'toolRow.aria': 'Expand or collapse tool {title}',
+        'toolRow.callId': 'Call ID',
+        'toolRow.kind': 'Kind / status',
+        'toolRow.command': 'Command',
+        'toolRow.commandText': 'Command text',
+        'toolRow.commandNote': 'not sent: only argv0 / arg count / hash are kept',
+        'toolRow.file': 'File',
+        'toolRow.locations': 'Locations',
+        'toolRow.input': 'Input',
+        'toolRow.output': 'Output',
+        'toolRow.redactions': 'Redactions',
+        'toolRow.args': '{count} args',
+        'toolRow.hash': 'hash {hash}',
+        'toolRow.fallback': 'tool call',
+        'toolInput.command': 'command text not sent (only argv0 / arg count / hash are kept)',
+        'toolInput.raw': 'raw input {bytes} trimmed',
+        'toolInput.fields': 'fields: {fields}',
+        'toolInput.locations': 'locations: {list}',
+        'toolInput.none': '—',
+        'toolOutput.truncated': '{text} …[truncated]',
+        'toolOutput.redacted': 'output trimmed by policy (raw {bytes})',
+        'toolOutput.contentCut': 'content trimmed by policy (raw {bytes})',
+        'toolOutput.none': '—',
+        'quota.aria': 'Antigravity quota',
+        'quota.title': 'Quota',
+        'quota.health.ok': 'healthy',
+        'quota.health.unauth': 'signed out / verification needed',
+        'quota.health.error': 'unavailable',
+        'quota.window.5h': '5 hours',
+        'quota.window.weekly': 'this week',
+        'quota.remaining': '{window} left',
+        'quota.reset': 'resets {text}',
+        'quota.sampled': 'sampled {time}',
+        'quota.sampledWithError': 'sampled {time} · {error}',
+        'time.none': '—',
+        'time.soon': 'resets shortly',
+        'time.daysHours': '{days}d {hours}h',
+        'time.hoursMinutes': '{hours}h {minutes}m',
+        'time.minutesSeconds': '{minutes}m {seconds}s',
+        'time.seconds': '{seconds}s',
+        'time.secondsShort': '{seconds}s',
+        'time.minutesShort': '{minutes}m {seconds}s',
+        'time.hoursShort': '{hours}h {minutes}m',
+        'time.listSep': ', ',
+        'time.humanSep': ', ',
+        'cancel.aria': 'Confirm cancelling the run',
+        'cancel.run': 'Cancel run',
+        'cancel.ask': 'Cancel this run? It tears down the matching process tree.',
+        'cancel.back': 'Back',
+        'cancel.confirm': 'Cancel it',
+        'cancel.busy': 'Cancelling…',
+        'cancel.requested': 'Cancel requested; waiting for the run to wind down',
+        'cancel.notAccepted': 'The Host did not accept the cancel request',
+        'cancel.failed': 'The cancel request failed',
+        'cancel.failedHttp': 'cancel failed: HTTP {status}',
+        'cancel.readFailed': 'could not read the cancel status',
+        'chip.title': 'Antigravity running · {elapsed} · click to open the panel',
+        'chip.aria': 'Open the Antigravity panel (running {elapsed})',
+        'chip.running': 'running',
+        'transport.sse': 'Transport: SSE push (two consecutive failures fall back to polling)',
+        'transport.poll': 'Transport: polling ({reason})',
+        'transport.sseOpen': 'Transport: SSE push',
+        'transport.pollConnecting': 'Transport: polling',
+        'transport.reason.nonLoopback': 'not loopback, a proxy may buffer SSE',
+        'transport.reason.unsupported': 'this browser has no EventSource',
+        'transport.reason.failed': 'SSE kept failing, so it was downgraded',
+        'transport.reason.terminal': 'the run finished; no push needed',
+        'transport.reason.manual': 'switched back to polling manually',
+        'transport.fallbackNotice': 'SSE unavailable — fell back to polling (no loss: after={after})',
+        'transport.aria': 'Transport status',
+        'foot.poll': 'Polling: active {active}ms / idle {idle}ms / hidden {hidden}ms',
+        'foot.dedupe': 'Events dedupe by seq, fetched with after=lastSeq; tools merge by callId',
+        'foot.pollError': 'Polling failed: {message}',
+        'poll.readRuns': 'Could not read the run list',
+        'poll.readEvents': 'Could not read the run events',
+        'poll.failed': 'Read failed',
+        'http.auth': 'The Host refused the session: this page is not signed in',
+        'http.failed': 'Request failed: HTTP {status}',
+        'http.notJson': 'The response is not JSON (route missing, or a page was returned)',
+        'export.json': 'Export JSON',
+        'export.md': 'Export MD',
+        'export.aria': 'Export the run record',
+        'export.done': 'Exported {filename}',
+        'export.failed': 'Export failed: {message}',
+        'export.error': 'Export failed',
+        'export.unsupported': 'This environment cannot download a Blob; the export was skipped',
+        'export.title': 'Antigravity run record',
+        'export.generatedAt': 'Exported at',
+        'export.runId': 'Run ID',
+        'export.status': 'Status',
+        'export.model': 'Model',
+        'export.mode': 'Mode',
+        'export.startedAt': 'Started',
+        'export.endedAt': 'Ended',
+        'export.duration': 'Duration',
+        'export.usage': 'Context usage',
+        'export.counters': 'Counters (tools / messages / thoughts)',
+        'export.failure': 'Failure',
+        'export.events': 'Events',
+        'export.tools': 'Tool calls',
+        'export.messages': 'Messages',
+        'export.thoughts': 'Thoughts (count only, no text)',
+        'export.thoughtCount': '{count} thought events (text is withheld under the read-only policy)',
+        'export.noThoughts': 'no thought events',
+        'export.noMessages': 'no message text',
+        'export.noTools': 'no tool calls',
+        'export.toolCall': 'Tool {index}',
+        'export.note': 'Generated by the panel; thought text and command args are not exported under the read-only policy.',
+        'export.unsupportedFormat': 'Unsupported export format: {format}',
+        'toast.aria': 'Antigravity run failure toast',
+        'toast.groupAria': 'Antigravity failure toasts ({count})',
+        'toast.title': 'Run failed',
+        'toast.body': '{title} · {reason}',
+        'toast.open': 'Open this run',
+        'toast.dismiss': 'Dismiss',
+        'toast.more': '{count} more failures',
+      }
+    }
+
+    const SUPPORTED_LOCALES = ['zh', 'en']
+    const PLACEHOLDER = /\{([a-zA-Z0-9_]+)\}/g
+
+    function normalizeLocale(value) {
+      const raw = typeof value === 'string' ? value.trim().toLowerCase() : ''
+      if (raw === 'zh' || raw.startsWith('zh-') || raw.startsWith('zh_')) return 'zh'
+      if (raw === 'en' || raw.startsWith('en-') || raw.startsWith('en_')) return 'en'
+      return DEFAULT_LOCALE
+    }
+
+    /** First supported locale from the Host locale, <html lang> or navigator. */
+    function pickLocale(candidates) {
+      const list = Array.isArray(candidates) ? candidates : [candidates]
+      for (const candidate of list) {
+        const raw = typeof candidate === 'string' ? candidate.trim().toLowerCase() : ''
+        if (!raw) continue
+        if (raw === 'zh' || raw.startsWith('zh-') || raw.startsWith('zh_')) return 'zh'
+        if (raw === 'en' || raw.startsWith('en-') || raw.startsWith('en_')) return 'en'
+      }
+      return DEFAULT_LOCALE
+    }
+
+    function translate(locale, key, params) {
+      const name = typeof key === 'string' ? key : ''
+      const table = MESSAGES[normalizeLocale(locale)] || MESSAGES[DEFAULT_LOCALE]
+      const template = typeof table[name] === 'string' ? table[name] : name
+      if (template === name || template.indexOf('{') < 0) return template
+      const values = params && typeof params === 'object' ? params : {}
+      return template.replace(PLACEHOLDER, (match, field) =>
+        Object.hasOwn(values, field) && values[field] !== undefined && values[field] !== null
+          ? String(values[field])
+          : match
+      )
+    }
+
+    /** The live locale of this activation: a thunk keeps labels fresh. */
+    const localeState = { value: DEFAULT_LOCALE }
+
+    function currentLocale() {
+      return localeState.value
+    }
+
+    function setLocale(value) {
+      const next = normalizeLocale(value)
+      if (next !== localeState.value) localeState.value = next
+      return localeState.value
+    }
+
+    const t = (key, params) => translate(localeState.value, key, params)
+
+    /** Slot `label` must be a thunk: the Host re-reads it on locale switches. */
+    const labelThunk = (key) => () => t(key)
+
+    /** Host locale service if this activation has one (never assumed). */
+    function readLocaleServices(ctx) {
+      const services = []
+      try {
+        if (ctx && typeof ctx.get === 'function') {
+          const service = ctx.get('locale')
+          if (service) services.push(service)
+        }
+      } catch {
+        /* 宿主没有 locale 服务 */
+      }
+      try {
+        if (ctx && ctx.locale) services.push(ctx.locale)
+      } catch {
+        /* 同上 */
+      }
+      return services
+    }
+
+    function localeFromService(service) {
+      try {
+        if (!service) return ''
+        if (typeof service.get === 'function') {
+          const value = service.get()
+          if (typeof value === 'string') return value
+        }
+        if (typeof service.current === 'string') return service.current
+        if (typeof service.locale === 'string') return service.locale
+        if (typeof service.value === 'string') return service.value
+      } catch {
+        /* 残缺的 locale 服务不参与判定 */
+      }
+      return ''
+    }
+
+    /** Browser hints are only read when a document exists (Node tests stay zh). */
+    function browserLocaleHint() {
+      try {
+        if (typeof document === 'undefined' || !document) return ''
+        const lang = document.documentElement && document.documentElement.lang
+        if (typeof lang === 'string' && lang) return lang
+        if (typeof navigator !== 'undefined' && navigator && typeof navigator.language === 'string') {
+          return navigator.language
+        }
+      } catch {
+        /* 无 DOM 环境 */
+      }
+      return ''
+    }
+
+    /** Resolve the locale now and (if the Host allows) follow later switches. */
+    function syncLocale(ctx) {
+      const services = readLocaleServices(ctx)
+      const candidates = services.map(localeFromService).filter(Boolean)
+      candidates.push(browserLocaleHint())
+      return setLocale(pickLocale(candidates))
+    }
+
+    /** Subscribe to the Host locale when it exposes one; returns a disposer. */
+    function watchLocale(ctx, onChange) {
+      const stops = []
+      for (const service of readLocaleServices(ctx)) {
+        try {
+          if (typeof service.subscribe === 'function') {
+            const stop = service.subscribe(() => {
+              syncLocale(ctx)
+              if (typeof onChange === 'function') onChange(currentLocale())
+            })
+            if (typeof stop === 'function') stops.push(stop)
+          }
+        } catch {
+          /* 订阅失败不致命 */
+        }
+      }
+      return () => {
+        for (const stop of stops.reverse()) {
+          try {
+            stop()
+          } catch {
+            /* 忽略 */
+          }
+        }
+        stops.length = 0
+      }
+    }
 
     /* ------------------------------------------------------------------ *
      * 安全取值：契约里的每条数据都可能残缺，面板任何取值为空都不得抛。
@@ -71,13 +728,14 @@ window.__ModuleLoader__.load({
       }
     }
 
-    const RUN_STATUS_LABEL = {
-      starting: '启动中',
-      running: '运行中',
-      cancelling: '取消中',
-      ended: '已结束',
-      failed: '失败',
-      cancelled: '已取消'
+    /** Status/kind/redaction vocabulary lives in i18n; only codes stay here. */
+    const RUN_STATUS_KEYS = {
+      starting: 'status.starting',
+      running: 'status.running',
+      cancelling: 'status.cancelling',
+      ended: 'status.ended',
+      failed: 'status.failed',
+      cancelled: 'status.cancelled'
     }
     const RUN_STATUS_TONE = {
       starting: 'mute',
@@ -87,12 +745,12 @@ window.__ModuleLoader__.load({
       failed: 'err',
       cancelled: 'mute'
     }
-    const TOOL_STATUS_LABEL = {
-      pending: '待定',
-      in_progress: '进行中',
-      completed: '完成',
-      failed: '失败',
-      cancelled: '已取消'
+    const TOOL_STATUS_KEYS = {
+      pending: 'toolStatus.pending',
+      in_progress: 'toolStatus.in_progress',
+      completed: 'toolStatus.completed',
+      failed: 'toolStatus.failed',
+      cancelled: 'toolStatus.cancelled'
     }
     const TOOL_STATUS_TONE = {
       pending: 'mute',
@@ -102,48 +760,48 @@ window.__ModuleLoader__.load({
       cancelled: 'mute'
     }
     const TOOL_KIND_META = {
-      execute: { glyph: '▶', label: '命令', tone: 'brand' },
-      read: { glyph: '▤', label: '读取', tone: 'info' },
-      edit: { glyph: '✎', label: '编辑', tone: 'warn' },
-      write: { glyph: '✎', label: '写入', tone: 'warn' },
-      delete: { glyph: '⌫', label: '删除', tone: 'warn' },
-      move: { glyph: '⇄', label: '移动', tone: 'mute' },
-      search: { glyph: '⌕', label: '搜索', tone: 'info' },
-      fetch: { glyph: '⇣', label: '抓取', tone: 'info' },
-      think: { glyph: '✧', label: '思考', tone: 'mute' },
-      task: { glyph: '▣', label: '任务', tone: 'mute' },
-      other: { glyph: '•', label: '工具', tone: 'mute' }
+      execute: { glyph: '▶', labelKey: 'toolKind.execute', tone: 'brand' },
+      read: { glyph: '▤', labelKey: 'toolKind.read', tone: 'info' },
+      edit: { glyph: '✎', labelKey: 'toolKind.edit', tone: 'warn' },
+      write: { glyph: '✎', labelKey: 'toolKind.write', tone: 'warn' },
+      delete: { glyph: '⌫', labelKey: 'toolKind.delete', tone: 'warn' },
+      move: { glyph: '⇄', labelKey: 'toolKind.move', tone: 'mute' },
+      search: { glyph: '⌕', labelKey: 'toolKind.search', tone: 'info' },
+      fetch: { glyph: '⇣', labelKey: 'toolKind.fetch', tone: 'info' },
+      think: { glyph: '✧', labelKey: 'toolKind.think', tone: 'mute' },
+      task: { glyph: '▣', labelKey: 'toolKind.task', tone: 'mute' },
+      other: { glyph: '•', labelKey: 'toolKind.other', tone: 'mute' }
     }
-    const REDACTION_LABEL = {
-      thought_withheld: '思考未下发',
-      command_text: '命令文本不下发',
-      command_args: '命令参数不下发',
-      input_withheld: '工具输入不下发',
-      output_withheld: '工具输出不下发',
-      file_body: '文件正文不下发',
-      content_withheld: '内容不下发',
-      raw_withheld: '原始帧不下发',
-      bulk_body: '大块正文不下发',
-      secret_pattern: '密钥模式',
-      path_normalized: '路径归一',
-      path_outside_workspace: '越界路径',
-      control_chars: '控制字符',
-      truncated: '截断',
-      detail_dropped: '细节丢弃'
+    const REDACTION_KEYS = {
+      thought_withheld: 'redact.thought_withheld',
+      command_text: 'redact.command_text',
+      command_args: 'redact.command_args',
+      input_withheld: 'redact.input_withheld',
+      output_withheld: 'redact.output_withheld',
+      file_body: 'redact.file_body',
+      content_withheld: 'redact.content_withheld',
+      raw_withheld: 'redact.raw_withheld',
+      bulk_body: 'redact.bulk_body',
+      secret_pattern: 'redact.secret_pattern',
+      path_normalized: 'redact.path_normalized',
+      path_outside_workspace: 'redact.path_outside_workspace',
+      control_chars: 'redact.control_chars',
+      truncated: 'redact.truncated',
+      detail_dropped: 'redact.detail_dropped'
     }
-    const FAILURE_STAGE_LABEL = {
-      AGY_NOT_FOUND: '未找到 agy 可执行文件',
-      spawn_failed: '无法启动 agy',
-      handshake_timeout: 'ACP 握手超时',
-      protocol: 'ACP 协议错误',
-      cancelled: '已取消',
-      timeout: '运行超时',
-      ended: '已结束'
+    const FAILURE_KEYS = {
+      AGY_NOT_FOUND: 'fail.AGY_NOT_FOUND',
+      spawn_failed: 'fail.spawn_failed',
+      handshake_timeout: 'fail.handshake_timeout',
+      protocol: 'fail.protocol',
+      cancelled: 'fail.cancelled',
+      timeout: 'fail.timeout',
+      ended: 'fail.ended'
     }
 
     const runStatusLabel = (status) => {
       const key = text(status)
-      return Object.hasOwn(RUN_STATUS_LABEL, key) ? RUN_STATUS_LABEL[key] : (key || '未知状态')
+      return Object.hasOwn(RUN_STATUS_KEYS, key) ? t(RUN_STATUS_KEYS[key]) : (key || t('status.unknown'))
     }
     const runStatusTone = (status) => {
       const key = text(status)
@@ -151,7 +809,7 @@ window.__ModuleLoader__.load({
     }
     const toolStatusLabel = (status) => {
       const key = text(status)
-      return Object.hasOwn(TOOL_STATUS_LABEL, key) ? TOOL_STATUS_LABEL[key] : (key || '未知')
+      return Object.hasOwn(TOOL_STATUS_KEYS, key) ? t(TOOL_STATUS_KEYS[key]) : (key || t('toolStatus.unknown'))
     }
     const toolStatusTone = (status) => {
       const key = text(status)
@@ -159,16 +817,15 @@ window.__ModuleLoader__.load({
     }
     const kindMeta = (kind) => {
       const key = text(kind)
-      return Object.hasOwn(TOOL_KIND_META, key) ? TOOL_KIND_META[key] : TOOL_KIND_META.other
+      const meta = Object.hasOwn(TOOL_KIND_META, key) ? TOOL_KIND_META[key] : TOOL_KIND_META.other
+      return { glyph: meta.glyph, tone: meta.tone, label: t(meta.labelKey) }
     }
 
     /** 只显示宿主真实下发的模式；accept-edits/auto 下不承诺 reject 生效。 */
     function modeWarning(mode) {
       const value = text(mode).trim().toLowerCase()
       if (!value || value === 'default') return ''
-      if (/auto|accept|edit|write|full|yolo/.test(value)) {
-        return '该模式下 permission=reject 不生效，写入未被阻断'
-      }
+      if (/auto|accept|edit|write|full|yolo/.test(value)) return t('warn.mode')
       return ''
     }
 
@@ -176,13 +833,13 @@ window.__ModuleLoader__.load({
       const info = obj(failure)
       const stage = text(info.stage)
       const category = text(info.category)
-      const label = Object.hasOwn(FAILURE_STAGE_LABEL, stage)
-        ? FAILURE_STAGE_LABEL[stage]
-        : Object.hasOwn(FAILURE_STAGE_LABEL, category)
-          ? FAILURE_STAGE_LABEL[category]
-          : (stage || category || '运行失败')
+      const label = Object.hasOwn(FAILURE_KEYS, stage)
+        ? t(FAILURE_KEYS[stage])
+        : Object.hasOwn(FAILURE_KEYS, category)
+          ? t(FAILURE_KEYS[category])
+          : (stage || category || t('fail.generic'))
       const message = safeText(info.message)
-      return message ? `${label}：${message}` : label
+      return message ? `${label}: ${message}` : label
     }
 
     /* ------------------------------------------------------------------ *
@@ -458,7 +1115,7 @@ window.__ModuleLoader__.load({
         if (view.withheld) {
           blocks.push({
             kind: view.type,
-            text: '（该段思考未下发：服务端按只读策略隐藏）',
+            text: t('messages.withheld'),
             withheld: true,
             chunks: 1,
             firstSeq: view.seq,
@@ -494,13 +1151,13 @@ window.__ModuleLoader__.load({
      * ------------------------------------------------------------------ */
     function formatQuotaPercent(fraction) {
       const value = numberOrNull(fraction)
-      if (value === null) return '—'
+      if (value === null) return t('time.none')
       return `${Math.round(Math.max(0, Math.min(1, value)) * 100)}%`
     }
 
     function formatBytes(bytes) {
       const value = numberOrNull(bytes)
-      if (value === null) return '—'
+      if (value === null) return t('time.none')
       if (value < 1024) return `${value} B`
       if (value < 1024 * 1024) return `${(value / 1024).toFixed(1)} KB`
       if (value < 1024 * 1024 * 1024) return `${(value / (1024 * 1024)).toFixed(1)} MB`
@@ -509,37 +1166,39 @@ window.__ModuleLoader__.load({
 
     function formatDuration(ms) {
       const value = numberOrNull(ms)
-      if (value === null || value < 0) return '—'
+      if (value === null || value < 0) return t('time.none')
       const seconds = Math.floor(value / 1000)
-      if (seconds < 60) return `${seconds}s`
+      if (seconds < 60) return t('time.secondsShort', { seconds })
       const minutes = Math.floor(seconds / 60)
       const restSeconds = seconds % 60
-      if (minutes < 60) return `${minutes}m ${String(restSeconds).padStart(2, '0')}s`
+      if (minutes < 60) {
+        return t('time.minutesShort', { minutes, seconds: String(restSeconds).padStart(2, '0') })
+      }
       const hours = Math.floor(minutes / 60)
       const restMinutes = minutes % 60
-      return `${hours}h ${String(restMinutes).padStart(2, '0')}m`
+      return t('time.hoursShort', { hours, minutes: String(restMinutes).padStart(2, '0') })
     }
 
     function formatCountdown(ms) {
       const value = numberOrNull(ms)
-      if (value === null) return '—'
-      if (value <= 0) return '即将重置'
+      if (value === null) return t('time.none')
+      if (value <= 0) return t('time.soon')
       const seconds = Math.floor(value / 1000)
       const days = Math.floor(seconds / 86400)
       const hours = Math.floor((seconds % 86400) / 3600)
       const minutes = Math.floor((seconds % 3600) / 60)
       const restSeconds = seconds % 60
-      if (days > 0) return `${days}天${hours}时`
-      if (hours > 0) return `${hours}时${minutes}分`
-      if (minutes > 0) return `${minutes}分${restSeconds}秒`
-      return `${restSeconds}秒`
+      if (days > 0) return t('time.daysHours', { days, hours })
+      if (hours > 0) return t('time.hoursMinutes', { hours, minutes })
+      if (minutes > 0) return t('time.minutesSeconds', { minutes, seconds: restSeconds })
+      return t('time.seconds', { seconds: restSeconds })
     }
 
     function formatTime(ms) {
       const value = numberOrNull(ms)
-      if (value === null) return '—'
+      if (value === null) return t('time.none')
       const date = new Date(value)
-      if (Number.isNaN(date.getTime())) return '—'
+      if (Number.isNaN(date.getTime())) return t('time.none')
       const pad = (part) => String(part).padStart(2, '0')
       return `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`
     }
@@ -557,7 +1216,7 @@ window.__ModuleLoader__.load({
     const QUOTA_WINDOWS = [
       {
         id: '5h',
-        label: '5 小时',
+        labelKey: 'quota.window.5h',
         matches: (bucket) => {
           const hay = `${text(bucket.window)} ${text(bucket.id)} ${text(bucket.name)}`
           return /(^|\b)5h\b|five[\s-]*hour/i.test(hay)
@@ -565,7 +1224,7 @@ window.__ModuleLoader__.load({
       },
       {
         id: 'weekly',
-        label: '本周',
+        labelKey: 'quota.window.weekly',
         matches: (bucket) => {
           const hay = `${text(bucket.window)} ${text(bucket.id)} ${text(bucket.name)}`
           return /weekly|week/i.test(hay)
@@ -584,20 +1243,20 @@ window.__ModuleLoader__.load({
         const resetAtMs = bucket ? bucketResetMs(bucket) : null
         return {
           id: window.id,
-          label: window.label,
-          percent: fraction === null ? '—' : formatQuotaPercent(fraction),
+          label: t(window.labelKey),
+          percent: fraction === null ? t('time.none') : formatQuotaPercent(fraction),
           fraction,
           resetAtMs,
-          resetText: resetAtMs === null ? '—' : formatCountdown(resetAtMs - now)
+          resetText: resetAtMs === null ? t('time.none') : formatCountdown(resetAtMs - now)
         }
       })
     }
 
     function quotaHealthText(health) {
       const value = text(health, 'error')
-      if (value === 'ok') return '正常'
-      if (value === 'unauth') return '未登录 / 需验证'
-      return '不可用'
+      if (value === 'ok') return t('quota.health.ok')
+      if (value === 'unauth') return t('quota.health.unauth')
+      return t('quota.health.error')
     }
 
     function collectNotices(events) {
@@ -607,11 +1266,13 @@ window.__ModuleLoader__.load({
         if (obj(view).type !== 'notice') continue
         let message = ''
         if (view.noticeCode === 'available_commands') {
-          message = `可用命令 ${view.noticeCount === null ? '—' : view.noticeCount} 条（正文不显示）`
+          message = t('notice.availableCommands', {
+            count: view.noticeCount === null ? t('time.none') : view.noticeCount
+          })
         } else if (view.noticeCode === 'unknown_update') {
-          message = `未识别事件 ${view.updateType || '—'}（已忽略）`
+          message = t('notice.unknownUpdate', { type: view.updateType || t('time.none') })
         } else if (view.noticeCode === 'tool_without_call_id') {
-          message = '收到无 callId 的工具事件（已忽略）'
+          message = t('notice.toolWithoutCallId')
         }
         if (!message || seen.has(message)) continue
         seen.add(message)
@@ -631,36 +1292,41 @@ window.__ModuleLoader__.load({
       }
       const parts = []
       for (const [why, hits] of groups) {
-        const label = Object.hasOwn(REDACTION_LABEL, why) ? REDACTION_LABEL[why] : why
-        parts.push(`${label}×${hits}`)
+        const label = Object.hasOwn(REDACTION_KEYS, why) ? t(REDACTION_KEYS[why]) : why
+        parts.push(t('redact.summary', { label, hits }))
       }
-      return parts.join('、')
+      return parts.join(t('time.listSep'))
     }
 
     function describeToolInput(tool) {
       const info = obj(tool)
-      if (info.command) return '命令文本未下发（只保留 argv0 / 参数个数 / 指纹）'
+      if (info.command) return t('toolInput.command')
       const parts = []
       if (info.inputBytes !== null && info.inputBytes !== undefined) {
-        parts.push(`原始参数 ${formatBytes(info.inputBytes)} 已裁剪`)
+        parts.push(t('toolInput.raw', { bytes: formatBytes(info.inputBytes) }))
       }
-      if (arr(info.inputKeys).length > 0) parts.push(`字段：${arr(info.inputKeys).join('、')}`)
-      if (info.locations.length > 0) parts.push(`位置：${info.locations.join('、')}`)
-      return parts.length > 0 ? parts.join(' · ') : '—'
+      if (arr(info.inputKeys).length > 0) {
+        parts.push(t('toolInput.fields', { fields: arr(info.inputKeys).join(t('time.listSep')) }))
+      }
+      if (arr(info.locations).length > 0) {
+        parts.push(t('toolInput.locations', { list: arr(info.locations).join(t('time.listSep')) }))
+      }
+      return parts.length > 0 ? parts.join(' · ') : t('toolInput.none')
     }
 
     function describeToolOutput(tool) {
       const info = obj(tool)
       if (text(info.outputText)) {
-        return safeText(info.outputText) + (info.outputTruncated === true ? ' …[已截断]' : '')
+        const value = safeText(info.outputText)
+        return info.outputTruncated === true ? t('toolOutput.truncated', { text: value }) : value
       }
       if (info.outputBytes !== null && info.outputBytes !== undefined) {
-        return `输出已按策略裁剪（原始 ${formatBytes(info.outputBytes)}）`
+        return t('toolOutput.redacted', { bytes: formatBytes(info.outputBytes) })
       }
       if (info.contentBytes !== null && info.contentBytes !== undefined) {
-        return `内容已按策略裁剪（原始 ${formatBytes(info.contentBytes)}）`
+        return t('toolOutput.contentCut', { bytes: formatBytes(info.contentBytes) })
       }
-      return '—'
+      return t('toolOutput.none')
     }
 
     /* ------------------------------------------------------------------ *
@@ -683,8 +1349,8 @@ window.__ModuleLoader__.load({
       if (!response.ok) {
         const error = new Error(
           response.status === 401 || response.status === 403
-            ? '宿主鉴权拒绝：当前页面不是已登录会话'
-            : `取数失败：HTTP ${response.status}`
+            ? t('http.auth')
+            : t('http.failed', { status: response.status })
         )
         error.status = response.status
         throw error
@@ -692,9 +1358,310 @@ window.__ModuleLoader__.load({
       try {
         return await response.json()
       } catch {
-        throw new Error('响应不是 JSON（路由未注册，或返回了页面）')
+        throw new Error(t('http.notJson'))
       }
     }
+
+    /* ------------------------------------------------------------------ *
+     * 传输（O-13）：优先 EventSource 消费 `/runs/:id/events?after=seq`；
+     * 非 loopback（代理可能缓冲）或连续失败 2 次则降级为现有轮询。
+     * 两条通道共用一个 seq 游标 + mergeRunEvents 去重，切换不丢不重。
+     * ------------------------------------------------------------------ */
+    function isLoopbackHost(hostname) {
+      const host = String(hostname || '')
+        .trim()
+        .toLowerCase()
+        .replace(/^\[/, '')
+        .replace(/\]$/, '')
+        .replace(/\.$/, '')
+      if (!host) return false
+      if (host === 'localhost' || host === '::1' || host === '0:0:0:0:0:0:0:1') return true
+      if (host.endsWith('.localhost')) return true
+      return /^127\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(host)
+    }
+
+    function browserHost() {
+      try {
+        if (typeof location !== 'undefined' && location && typeof location.hostname === 'string') {
+          return location.hostname
+        }
+      } catch {
+        /* 无 location：按非 loopback 处理，直接轮询 */
+      }
+      return ''
+    }
+
+    function hasEventSource() {
+      try {
+        return typeof EventSource === 'function'
+      } catch {
+        return false
+      }
+    }
+
+    /**
+     * Which channel to use. A disabled run (too many SSE failures) never
+     * retries: flapping between transports is worse than a stable poll. A
+     * terminal run needs no push either — one poll fetches its tail.
+     */
+    function transportDecision(input) {
+      const options = obj(input)
+      if (options.disabled === true) return { mode: 'poll', reason: 'transport.reason.failed' }
+      if (options.hasEventSource !== true) {
+        return { mode: 'poll', reason: 'transport.reason.unsupported' }
+      }
+      if (options.loopback !== true) return { mode: 'poll', reason: 'transport.reason.nonLoopback' }
+      if (options.runActive === false) return { mode: 'poll', reason: 'transport.reason.terminal' }
+      return { mode: 'sse', reason: '' }
+    }
+
+    /** The seq cursor after one batch: monotonic, never moves backwards. */
+    function advanceCursor(cursor, runId, events) {
+      const id = text(runId)
+      const previous = id ? num(obj(cursor)[id], 0) : 0
+      const last = maxSeq(events)
+      return last !== null && last > previous ? last : previous
+    }
+
+    function mergeBatch(previous, incoming) {
+      return capEvents(mergeRunEvents(previous, incoming))
+    }
+
+    /** A frame may be a page `{run,events,...}`, an array, a single event, or `{done:true}`. */
+    function parseSsePayload(raw) {
+      let payload = raw
+      if (typeof raw === 'string') {
+        const trimmed = raw.trim()
+        if (!trimmed) return null
+        try {
+          payload = JSON.parse(trimmed)
+        } catch {
+          return null
+        }
+      }
+      if (Array.isArray(payload)) return { events: payload, done: false }
+      const data = obj(payload)
+      if (Object.keys(data).length === 0) return null
+      if (data.done === true || data.end === true || data.finished === true) {
+        return { events: [], done: true, run: data.run }
+      }
+      if (data.ok === false) return null
+      if (Array.isArray(data.events)) {
+        return {
+          events: data.events,
+          run: data.run,
+          gap: data.gap === true,
+          dropped: num(data.dropped, 0),
+          lastSeq: numberOrNull(data.lastSeq),
+          done: false
+        }
+      }
+      if (typeof data.type === 'string' || typeof data.kind === 'string') {
+        return { events: [data], done: false, lastSeq: numberOrNull(data.seq) }
+      }
+      return null
+    }
+
+    /**
+     * EventSource adapter. Takes an injectable `EventSourceImpl` so the only
+     * transport the tests cannot fake is the real network.
+     * Returns `{ close, stats }`; `close` is idempotent.
+     */
+    function createSseTransport(input) {
+      const options = obj(input)
+      const Impl = options.EventSourceImpl
+      const urlFor = typeof options.urlFor === 'function' ? options.urlFor : () => ''
+      const onFrame = typeof options.onFrame === 'function' ? options.onFrame : () => undefined
+      const onFallback = typeof options.onFallback === 'function' ? options.onFallback : () => undefined
+      const onFailure = typeof options.onFailure === 'function' ? options.onFailure : () => undefined
+      const onOpen = typeof options.onOpen === 'function' ? options.onOpen : () => undefined
+      const maxFailures = Math.max(1, num(options.maxFailures, SSE_FAILURE_LIMIT))
+      let after = num(options.after, 0)
+      let failures = 0
+      let frames = 0
+      let source = null
+      let closed = false
+
+      const teardown = () => {
+        if (!source) return
+        const current = source
+        source = null
+        try {
+          current.close()
+        } catch {
+          /* 关闭失败不阻塞降级 */
+        }
+      }
+
+      const finish = (reason) => {
+        if (closed) return
+        closed = true
+        teardown()
+        onFallback({ reason, failures, after })
+      }
+
+      const failed = (reason) => {
+        if (closed) return
+        failures += 1
+        onFailure({ reason, failures, after })
+        teardown()
+        if (failures >= maxFailures) {
+          finish(reason)
+          return
+        }
+        open()
+      }
+
+      const handleData = (raw) => {
+        if (closed) return
+        const frame = parseSsePayload(raw)
+        if (!frame) {
+          failed('parse')
+          return
+        }
+        if (frame.done === true) {
+          closed = true
+          teardown()
+          if (typeof options.onDone === 'function') options.onDone(frame)
+          return
+        }
+        frames += 1
+        failures = 0
+        const last = maxSeq(frame.events)
+        if (last !== null && last > after) after = last
+        if (frame.lastSeq !== null && frame.lastSeq > after) after = frame.lastSeq
+        onFrame({ ...frame, after })
+      }
+
+      const open = () => {
+        if (closed) return
+        if (typeof Impl !== 'function') {
+          finish('unsupported')
+          return
+        }
+        let url = ''
+        try {
+          url = String(urlFor(after) || '')
+        } catch {
+          url = ''
+        }
+        if (!url) {
+          finish('no_url')
+          return
+        }
+        try {
+          source = new Impl(url)
+        } catch {
+          source = null
+          failed('construct')
+          return
+        }
+        const handle = source
+        handle.onmessage = (event) => handleData(obj(event).data)
+        handle.onerror = () => failed('error')
+        handle.onopen = () => {
+          failures = 0
+          onOpen({ after })
+        }
+        try {
+          if (typeof handle.addEventListener === 'function') {
+            for (const name of ['done', 'end', 'closed']) {
+              handle.addEventListener(name, () => {
+                if (closed) return
+                closed = true
+                teardown()
+                if (typeof options.onDone === 'function') options.onDone({ events: [], done: true })
+              })
+            }
+            // Control frame from the Host: the cursor fell out of the retained
+            // window. Flag the gap but NEVER jump the cursor — the replayed
+            // events for this batch are still on the wire right after it.
+            handle.addEventListener('gap', (event) => {
+              if (closed) return
+              let data = {}
+              try {
+                data = JSON.parse(String(obj(event).data || '{}'))
+              } catch {
+                data = {}
+              }
+              failures = 0
+              frames += 1
+              onFrame({
+                events: [],
+                run: undefined,
+                gap: true,
+                dropped: num(obj(data).dropped, 0),
+                lastSeq: null,
+                after
+              })
+            })
+            handle.addEventListener('hello', (event) => {
+              if (closed) return
+              let data = {}
+              try {
+                data = JSON.parse(String(obj(event).data || '{}'))
+              } catch {
+                data = {}
+              }
+              failures = 0
+              onOpen({ after, hello: true, status: text(obj(data).status) })
+            })
+          }
+        } catch {
+          /* 命名事件只是优化，缺失不影响主通道 */
+        }
+      }
+
+      open()
+
+      return {
+        close() {
+          if (closed) return
+          closed = true
+          teardown()
+        },
+        stats() {
+          return { failures, frames, after, closed }
+        }
+      }
+    }
+
+    /* ------------------------------------------------------------------ *
+     * 面板外的一次性失败提示（O-14）：选中 run 的跨组件通道。
+     * ------------------------------------------------------------------ */
+    function createRunSelectionBus() {
+      let pending = null
+      const listeners = new Set()
+      return {
+        focus(runId) {
+          const id = text(runId)
+          if (!id) return ''
+          pending = id
+          for (const listener of [...listeners]) {
+            try {
+              listener(id)
+            } catch {
+              /* 单个订阅者失败不影响其它订阅者 */
+            }
+          }
+          return pending
+        },
+        consume() {
+          const id = pending
+          pending = null
+          return id
+        },
+        subscribe(listener) {
+          if (typeof listener !== 'function') return () => undefined
+          listeners.add(listener)
+          return () => {
+            listeners.delete(listener)
+          }
+        }
+      }
+    }
+
+    const selectionBus = createRunSelectionBus()
 
     /* ------------------------------------------------------------------ *
      * 样式：只用 --dsw-alias-* 语义 token。Module Loader lane 没有宿主级
@@ -859,7 +1826,35 @@ window.__ModuleLoader__.load({
       '.agv-chip:hover{background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary)}',
       '.agv-chip:focus-visible{outline:1px solid var(--dsw-alias-brand-primary);outline-offset:1px}',
       '.agv-chip-dot{color:var(--dsw-alias-state-success-primary);font-size:9px;line-height:1}',
-      '.agv-chip-label{font-variant-numeric:tabular-nums}'
+      '.agv-chip-label{font-variant-numeric:tabular-nums}',
+      '.agv-page{gap:12px}',
+      '.agv-listpage{display:flex;flex-direction:column;gap:8px;min-width:0}',
+      '.agv-listwrap{display:flex;flex-direction:column;overflow:auto;border:1px solid var(--dsw-alias-border-l1);',
+      'border-radius:10px;background:var(--dsw-alias-bg-layer-1)}',
+      '.agv-listhead,.agv-listrow{display:grid;grid-template-columns:110px minmax(0,1.5fr) 90px minmax(0,1fr) 56px 64px minmax(0,1fr) 78px 64px;',
+      'gap:8px;align-items:center;padding:7px 10px;font-size:11.5px;line-height:1.45;min-width:640px}',
+      '.agv-listhead{border-bottom:1px solid var(--dsw-alias-border-l1);font-size:10.5px;',
+      'color:var(--dsw-alias-label-secondary);font-weight:600;position:sticky;top:0;',
+      'background:var(--dsw-alias-bg-layer-2)}',
+      '.agv-listrow{border-bottom:1px solid var(--dsw-alias-border-l1);cursor:pointer;background:transparent;',
+      'color:var(--dsw-alias-label-primary);text-align:left}',
+      '.agv-listrow:last-child{border-bottom:0}',
+      '.agv-listrow:hover{background:var(--dsw-alias-bg-layer-2)}',
+      '.agv-listrow:focus-visible{outline:1px solid var(--dsw-alias-brand-primary);outline-offset:-1px}',
+      '.agv-listrow[data-active=true]{background:var(--dsw-alias-bg-layer-2)}',
+      '.agv-listcell{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-variant-numeric:tabular-nums}',
+      '.agv-liststatus{display:inline-flex;align-items:center;gap:6px}',
+      '.agv-listtitle{font-weight:600}',
+      '.agv-listopen{color:var(--dsw-alias-brand-primary);text-align:right}',
+      '.agv-toasts{position:fixed;right:16px;bottom:16px;z-index:40;display:flex;flex-direction:column;gap:8px;',
+      'max-width:min(420px,calc(100vw - 32px));font:13px/1.5 -apple-system,"Segoe UI","Microsoft YaHei",system-ui,sans-serif}',
+      '.agv-toast{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:10px;',
+      'border:1px solid var(--dsw-alias-state-error-primary);background:var(--dsw-alias-bg-base);',
+      'color:var(--dsw-alias-label-primary)}',
+      '.agv-toast-t{font-size:12px;font-weight:650;color:var(--dsw-alias-state-error-primary)}',
+      '.agv-toast-b{font-size:11.5px;line-height:1.5;overflow-wrap:anywhere}',
+      '.agv-toast-a{display:flex;gap:8px;justify-content:flex-end}',
+      '.agv-toast-more{font-size:10.5px;color:var(--dsw-alias-label-secondary);text-align:right}'
     ].join('')
 
     /* ------------------------------------------------------------------ *
@@ -913,23 +1908,23 @@ window.__ModuleLoader__.load({
       const startedAt = timestampOrNull(run.createdAt) !== null ? timestampOrNull(run.createdAt) : timestampOrNull(run.startedAt)
       const endedAt = timestampOrNull(run.endedAt)
       const now = num(input.now, Date.now())
-      const elapsed = startedAt === null ? '—' : formatDuration((endedAt === null ? now : endedAt) - startedAt)
+      const elapsed = startedAt === null ? t('time.none') : formatDuration((endedAt === null ? now : endedAt) - startedAt)
       const warning = modeWarning(run.mode)
       const failure = obj(run.failure)
       const failureText =
         text(failure.stage) || text(failure.category)
           ? failureLabel(failure)
           : status === 'failed'
-            ? '运行失败（宿主未提供 stage/category）'
+            ? t('status.failedNoStage')
             : ''
 
       return h(
         'section',
-        { className: 'agv-statebar', 'aria-label': '运行状态' },
+        { className: 'agv-statebar', 'aria-label': t('statusbar.aria') },
         h(
           Field,
           {
-            label: '状态',
+            label: t('field.status'),
             value: h(
               'span',
               { className: 'agv-status-inline' },
@@ -938,16 +1933,16 @@ window.__ModuleLoader__.load({
             )
           }
         ),
-        h(Field, { label: '耗时', value: elapsed }),
-        h(Field, { label: '标题', value: safeText(run.title) || '（未命名运行）' }),
-        h(Field, { label: '模式', value: safeText(run.mode) || '—' }),
+        h(Field, { label: t('field.duration'), value: elapsed }),
+        h(Field, { label: t('field.title'), value: safeText(run.title) || t('field.untitled') }),
+        h(Field, { label: t('field.mode'), value: safeText(run.mode) || t('time.none') }),
         h(Field, {
-          label: '上下文',
-          value: used !== null && size !== null && size > 0 ? `${used} / ${size} · ${percent}%` : '—'
+          label: t('field.context'),
+          value: used !== null && size !== null && size > 0 ? `${used} / ${size} · ${percent}%` : t('time.none')
         }),
-        h(Field, { label: '模型', value: safeText(run.model) || '—' }),
-        warning ? h(Field, { label: '写入策略', value: warning, tone: 'warn' }) : null,
-        failureText ? h(Field, { label: '失败', value: failureText, tone: 'err' }) : null
+        h(Field, { label: t('field.model'), value: safeText(run.model) || t('time.none') }),
+        warning ? h(Field, { label: t('field.writePolicy'), value: warning, tone: 'warn' }) : null,
+        failureText ? h(Field, { label: t('field.failure'), value: failureText, tone: 'err' }) : null
       )
     }
 
@@ -958,12 +1953,13 @@ window.__ModuleLoader__.load({
       if (runs.length === 0) return null
       return h(
         'div',
-        { className: 'agv-tabs', role: 'tablist', 'aria-label': '运行列表' },
+        { className: 'agv-tabs', role: 'tablist', 'aria-label': t('tabs.aria') },
         runs.map((raw) => {
           const run = obj(raw)
           const id = text(run.runId)
           const status = text(run.status, 'starting')
-          const title = safeText(run.title) || (id ? `运行 ${id.slice(-8)}` : '未命名运行')
+          const title =
+            safeText(run.title) || (id ? t('tab.run', { suffix: id.slice(-8) }) : t('tab.untitled'))
           return h(
             'button',
             {
@@ -973,7 +1969,7 @@ window.__ModuleLoader__.load({
               className: 'agv-tab',
               'data-active': id === activeId ? 'true' : 'false',
               'aria-selected': id === activeId ? 'true' : 'false',
-              title: `${title} · ${runStatusLabel(status)} · ${id || '—'}`,
+              title: `${title} · ${runStatusLabel(status)} · ${id || t('time.none')}`,
               onClick: () => {
                 if (typeof input.onSelect === 'function') input.onSelect(id)
               }
@@ -992,7 +1988,7 @@ window.__ModuleLoader__.load({
       const open = input.open === true
       const kind = kindMeta(tool.kind)
       const status = text(tool.status, 'pending')
-      const title = safeText(tool.title) || safeText(tool.name) || text(tool.callId, '工具调用')
+      const title = safeText(tool.title) || safeText(tool.name) || text(tool.callId, t('toolRow.fallback'))
       const redactions = arr(tool.redactions)
       const command = obj(tool.command)
       const file = obj(tool.file)
@@ -1014,6 +2010,7 @@ window.__ModuleLoader__.load({
             type: 'button',
             className: 'agv-tool-head',
             'aria-expanded': open ? 'true' : 'false',
+            'aria-label': t('toolRow.aria', { title }),
             onClick: () => {
               if (typeof input.onToggle === 'function') input.onToggle(text(input.rowKey))
             }
@@ -1027,29 +2024,33 @@ window.__ModuleLoader__.load({
           ? h(
               'div',
               { className: 'agv-tool-body' },
-              detailRow('call', '调用 ID', text(tool.callId) || '—'),
-              detailRow('kind', '类型 / 状态', `${kind.label} · ${toolStatusLabel(status)}`),
+              detailRow('call', t('toolRow.callId'), text(tool.callId) || t('time.none')),
+              detailRow('kind', t('toolRow.kind'), `${kind.label} · ${toolStatusLabel(status)}`),
               tool.command
                 ? detailRow(
                     'command',
-                    '命令',
-                    `${command.argv0 || '—'} · ${command.argc === null ? '—' : command.argc} 个参数 · 指纹 ${command.hash || '—'}`
+                    t('toolRow.command'),
+                    `${command.argv0 || t('time.none')} · ${t('toolRow.args', {
+                      count: command.argc === null ? t('time.none') : command.argc
+                    })} · ${t('toolRow.hash', { hash: command.hash || t('time.none') })}`
                   )
                 : null,
-              tool.command
-                ? detailRow('command-note', '命令文本', '未下发：只保留 argv0 / 参数个数 / 指纹')
-                : null,
+              tool.command ? detailRow('command-note', t('toolRow.commandText'), t('toolRow.commandNote')) : null,
               tool.file
                 ? detailRow(
                     'file',
-                    '文件',
-                    `${file.path || '—'}${numberOrNull(file.bytes) === null ? '' : ` · ${formatBytes(file.bytes)}`}`
+                    t('toolRow.file'),
+                    `${file.path || t('time.none')}${
+                      numberOrNull(file.bytes) === null ? '' : ` · ${formatBytes(file.bytes)}`
+                    }`
                   )
                 : null,
-              arr(tool.locations).length > 0 ? detailRow('locations', '位置', arr(tool.locations).join('、')) : null,
-              detailRow('input', '输入', describeToolInput(tool)),
-              detailRow('output', '输出', describeToolOutput(tool)),
-              redactions.length > 0 ? detailRow('redactions', '脱敏', describeRedactions(redactions)) : null
+              arr(tool.locations).length > 0
+                ? detailRow('locations', t('toolRow.locations'), arr(tool.locations).join(t('time.listSep')))
+                : null,
+              detailRow('input', t('toolRow.input'), describeToolInput(tool)),
+              detailRow('output', t('toolRow.output'), describeToolOutput(tool)),
+              redactions.length > 0 ? detailRow('redactions', t('toolRow.redactions'), describeRedactions(redactions)) : null
             )
           : null
       )
@@ -1059,7 +2060,7 @@ window.__ModuleLoader__.load({
       const input = obj(props)
       const blocks = arr(input.blocks)
       if (blocks.length === 0) {
-        return h('div', { className: 'agv-empty' }, text(input.emptyText, '还没有消息。'))
+        return h('div', { className: 'agv-empty' }, text(input.emptyText, t('messages.none')))
       }
       return h(
         'div',
@@ -1070,7 +2071,11 @@ window.__ModuleLoader__.load({
           return h(
             'div',
             { className: 'agv-msg', 'data-kind': kind, key: `msg-${index}-${text(block.firstSeq)}` },
-            h('div', { className: 'agv-msg-k' }, kind === 'thought' ? '思考' : '消息'),
+            h(
+              'div',
+              { className: 'agv-msg-k' },
+              kind === 'thought' ? t('messages.thought') : t('messages.message')
+            ),
             h('div', { className: 'agv-msg-t' }, safeText(block.text))
           )
         })
@@ -1085,20 +2090,21 @@ window.__ModuleLoader__.load({
       const sampledAt = timestampOrNull(quota.sampledAt)
       const errorNote = text(input.quotaError).slice(0, 120)
       const healthTone = health === 'ok' ? 'ok' : health === 'unauth' ? 'warn' : 'err'
+      const sampledText = sampledAt === null ? t('time.none') : formatTime(sampledAt)
       return h(
         'section',
-        { className: 'agv-quota', role: 'group', 'aria-label': 'Antigravity 配额' },
+        { className: 'agv-quota', role: 'group', 'aria-label': t('quota.aria') },
         h(
           'div',
           { className: 'agv-quota-head' },
-          h('span', null, '配额'),
+          h('span', null, t('quota.title')),
           h('span', { className: 'agv-quota-health', 'data-tone': healthTone }, quotaHealthText(health))
         ),
         rows.map((row) =>
           h(
             'div',
             { className: 'agv-qrow', key: row.id },
-            h('span', { className: 'agv-qk' }, `${row.label}余量`),
+            h('span', { className: 'agv-qk' }, t('quota.remaining', { window: row.label })),
             h('span', { className: 'agv-qv' }, row.percent),
             row.fraction === null
               ? null
@@ -1107,13 +2113,15 @@ window.__ModuleLoader__.load({
                   { className: 'agv-qbar', 'aria-hidden': 'true' },
                   h('span', { style: { width: `${Math.round(row.fraction * 100)}%` } })
                 ),
-            h('span', { className: 'agv-qreset' }, `重置 ${row.resetText}`)
+            h('span', { className: 'agv-qreset' }, t('quota.reset', { text: row.resetText }))
           )
         ),
         h(
           'span',
           { className: 'agv-qsample' },
-          `采样 ${sampledAt === null ? '—' : formatTime(sampledAt)}${errorNote ? ` · ${errorNote}` : ''}`
+          errorNote
+            ? t('quota.sampledWithError', { time: sampledText, error: errorNote })
+            : t('quota.sampled', { time: sampledText })
         )
       )
     }
@@ -1124,14 +2132,485 @@ window.__ModuleLoader__.load({
       return h(
         'div',
         { className: 'agv-state' },
-        h('div', { className: 'agv-state-t' }, text(input.title, '暂无数据')),
+        h('div', { className: 'agv-state-t' }, text(input.title, t('state.none.title'))),
         text(input.hint) ? h('div', { className: 'agv-state-h' }, safeText(input.hint)) : null,
         actions.length > 0 ? h('div', { className: 'agv-actions' }, actions) : null
       )
     }
 
     /* ------------------------------------------------------------------ *
-     * 主面板：全部状态集中在一个 useState；轮询 / 配额 / 取消都在 effect 里。
+     * O-15：整页运行清单。列表本身就是详情入口，行内给出状态/标题/耗时/用量。
+     * ------------------------------------------------------------------ */
+    function runTitle(run, fallbackSuffix) {
+      const info = obj(run)
+      const id = text(info.runId)
+      return (
+        safeText(info.title) ||
+        (id ? t('tab.run', { suffix: id.slice(-(fallbackSuffix || 8)) }) : t('tab.untitled'))
+      )
+    }
+
+    function runElapsedText(run, now) {
+      const info = obj(run)
+      const startedAt =
+        timestampOrNull(info.createdAt) !== null ? timestampOrNull(info.createdAt) : timestampOrNull(info.startedAt)
+      const endedAt = timestampOrNull(info.endedAt)
+      if (startedAt === null) return t('time.none')
+      return formatDuration((endedAt === null ? num(now, Date.now()) : endedAt) - startedAt)
+    }
+
+    function runUsageText(run) {
+      const usage = obj(obj(run).usage)
+      const used = numberOrNull(usage.used)
+      const size = numberOrNull(usage.size)
+      if (used === null || size === null || size <= 0) return t('time.none')
+      return `${used} / ${size} · ${Math.round((used / size) * 100)}%`
+    }
+
+    /** Hook-free so the P2 test can render it against fixtures. */
+    function RunListTable(props) {
+      const input = obj(props)
+      const runs = arr(input.runs)
+      const activeId = text(input.activeRunId)
+      const now = num(input.now, Date.now())
+      const headers = [
+        t('list.col.status'),
+        t('list.col.title'),
+        t('list.col.duration'),
+        t('list.col.usage'),
+        t('list.col.tools'),
+        t('list.col.messages'),
+        t('list.col.model'),
+        t('list.col.started')
+      ]
+      return h(
+        'div',
+        {
+          className: 'agv-listwrap',
+          role: 'table',
+          'aria-label': t('list.aria'),
+          'aria-rowcount': runs.length + 1
+        },
+        h(
+          'div',
+          { className: 'agv-listhead', role: 'row' },
+          headers.map((label) => h('span', { className: 'agv-listh', key: label, role: 'columnheader' }, label)),
+          h('span', { className: 'agv-listh', role: 'columnheader' }, t('list.row.open'))
+        ),
+        runs.map((raw) => {
+          const run = obj(raw)
+          const id = text(run.runId)
+          const status = text(run.status, 'starting')
+          const title = runTitle(run)
+          const counters = obj(run.counters)
+          const startedAt =
+            timestampOrNull(run.createdAt) !== null ? timestampOrNull(run.createdAt) : timestampOrNull(run.startedAt)
+          return h(
+            'div',
+            {
+              key: id || title,
+              className: 'agv-listrow',
+              role: 'row',
+              'data-active': id === activeId ? 'true' : 'false',
+              tabIndex: 0,
+              'aria-label': t('list.row.aria', { title }),
+              onClick: () => {
+                if (typeof input.onSelect === 'function') input.onSelect(id)
+              },
+              onKeyDown: (event) => {
+                const key = text(obj(event).key)
+                if (key !== 'Enter' && key !== ' ') return
+                if (typeof obj(event).preventDefault === 'function') obj(event).preventDefault()
+                if (typeof input.onSelect === 'function') input.onSelect(id)
+              }
+            },
+            h(
+              'span',
+              { className: 'agv-listcell agv-liststatus', role: 'cell' },
+              h(Dot, { tone: runStatusTone(status) }),
+              h('span', null, runStatusLabel(status))
+            ),
+            h('span', { className: 'agv-listcell agv-listtitle', role: 'cell', title }, title),
+            h('span', { className: 'agv-listcell', role: 'cell' }, runElapsedText(run, now)),
+            h('span', { className: 'agv-listcell', role: 'cell' }, runUsageText(run)),
+            h('span', { className: 'agv-listcell', role: 'cell' }, String(num(counters.toolCalls, 0))),
+            h('span', { className: 'agv-listcell', role: 'cell' }, String(num(counters.messages, 0))),
+            h('span', { className: 'agv-listcell', role: 'cell' }, safeText(run.model) || t('time.none')),
+            h('span', { className: 'agv-listcell', role: 'cell' }, startedAt === null ? t('time.none') : formatTime(startedAt)),
+            h(
+              'span',
+              { className: 'agv-listcell agv-listopen', role: 'cell' },
+              id === activeId ? t('list.active') : t('list.row.open')
+            )
+          )
+        })
+      )
+    }
+
+    /** Minimal DOM fallback for hosts without a `shell.overlay` slot (O-14). */
+    function mountDomFailureToast(doc, view, handlers) {
+      if (!doc || typeof doc.createElement !== 'function') return () => undefined
+      const options = obj(view)
+      const host =
+        (doc.body && typeof doc.body.appendChild === 'function' && doc.body) ||
+        (typeof doc.querySelector === 'function' ? doc.querySelector('body') : null)
+      if (!host) return () => undefined
+      const card = doc.createElement('div')
+      card.setAttribute('role', 'alert')
+      card.setAttribute('aria-label', t('toast.aria'))
+      card.setAttribute('data-plugin', PLUGIN_ID)
+      card.setAttribute('data-agv-toast', '1')
+      const title = doc.createElement('div')
+      title.textContent = t('toast.title')
+      const body = doc.createElement('div')
+      body.textContent = t('toast.body', {
+        title: text(options.title) || t('tab.untitled'),
+        reason: text(options.reason) || t('fail.generic')
+      })
+      const open = doc.createElement('button')
+      open.type = 'button'
+      open.textContent = t('toast.open')
+      open.addEventListener('click', () => {
+        if (typeof obj(handlers).onOpen === 'function') obj(handlers).onOpen(text(options.runId))
+      })
+      const dismiss = doc.createElement('button')
+      dismiss.type = 'button'
+      dismiss.textContent = t('toast.dismiss')
+      dismiss.addEventListener('click', () => {
+        if (typeof obj(handlers).onDismiss === 'function') obj(handlers).onDismiss()
+        if (card.parentNode) card.parentNode.removeChild(card)
+      })
+      card.appendChild(title)
+      card.appendChild(body)
+      card.appendChild(open)
+      card.appendChild(dismiss)
+      host.appendChild(card)
+      return () => {
+        try {
+          if (card.parentNode) card.parentNode.removeChild(card)
+        } catch {
+          /* 忽略：卸载路径不因 DOM 残缺中断 */
+        }
+      }
+    }
+
+    /**
+     * Which failures deserve a toast: terminal `failed` runs not announced yet.
+     * Pure so the test can pin the "no duplicate toast, never spam" rule.
+     */
+    function collectFailureToasts(runs, announced) {
+      const seen = announced instanceof Set ? announced : new Set(arr(announced))
+      const list = arr(runs)
+        .map(obj)
+        .filter((run) => text(run.status) === 'failed' && !seen.has(text(run.runId)))
+      const picked = list.slice(0, TOAST_LIMIT)
+      return {
+        toasts: picked.map((run) => ({
+          runId: text(run.runId),
+          title: runTitle(run),
+          reason: text(obj(run.failure).stage) || text(obj(run.failure).category) || t('fail.generic')
+        })),
+        more: Math.max(0, list.length - picked.length)
+      }
+    }
+
+    /* ------------------------------------------------------------------ *
+     * O-18：导出运行记录。前端生成 Blob 下载，不含思考正文与命令参数。
+     * ------------------------------------------------------------------ */
+    const EXPORT_EVENT_FIELDS = ['seq', 't', 'type', 'sessionId', 'text', 'withheld', 'chunks', 'bytes', 'used', 'size', 'fraction']
+
+    function isSensitiveToolField(key) {
+      return /^(command|commandText|rawInput|rawContent|inputContent|outputContent|content)$/i.test(String(key || ''))
+    }
+
+    /** Strip thought text and command args from an event view before export. */
+    function sanitizeExportEvent(event) {
+      const input = obj(event)
+      const view = input.__agvView === true ? input : toEventView(input)
+      if (view.type === 'thought') {
+        return { seq: numberOrNull(view.seq), t: numberOrNull(view.t), type: 'thought', withheld: true }
+      }
+      const out = {}
+      for (const field of EXPORT_EVENT_FIELDS) {
+        if (view[field] === undefined || view[field] === null) continue
+        if (field === 'text' && view.type !== 'message') continue
+        out[field] = field === 'text' ? safeText(view[field]) : view[field]
+      }
+      if (view.type === 'tool') {
+        // Accept both the route envelope view and a raw normalized frame.
+        const nested = obj(input.tool)
+        const tool = Object.keys(nested).length > 0 ? nested : obj(view.tool)
+        const clean = {
+          callId: text(tool.callId) || text(view.callId),
+          name: text(tool.name) || text(view.name),
+          kind: text(tool.kind) || text(view.kind),
+          title: safeText(tool.title) || safeText(view.title),
+          status: text(tool.status) || text(view.status),
+          inputBytes: numberOrNull(tool.inputBytes),
+          outputBytes: numberOrNull(tool.outputBytes),
+          file: tool.file ? { path: safeText(obj(tool.file).path), bytes: numberOrNull(obj(tool.file).bytes) } : null
+        }
+        out.tool = clean
+      }
+      return out
+    }
+
+    function sanitizeExportRun(run) {
+      const info = obj(run)
+      return {
+        runId: text(info.runId),
+        title: safeText(info.title),
+        status: text(info.status),
+        mode: safeText(info.mode),
+        model: safeText(info.model),
+        usage: info.usage === null || info.usage === undefined ? null : {
+          used: numberOrNull(obj(info.usage).used),
+          size: numberOrNull(obj(info.usage).size)
+        },
+        counters: {
+          toolCalls: num(obj(info.counters).toolCalls, 0),
+          messages: num(obj(info.counters).messages, 0),
+          thoughts: num(obj(info.counters).thoughts, 0)
+        },
+        createdAt: timestampOrNull(info.createdAt),
+        endedAt: timestampOrNull(info.endedAt),
+        lastSeq: numberOrNull(info.lastSeq)
+      }
+    }
+
+    function exportFilename(run, format, nowMs) {
+      const id = text(obj(run).runId).replace(/[^a-zA-Z0-9_-]/g, '').slice(-16) || 'run'
+      const stamp = new Date(num(nowMs, Date.now())).toISOString().replace(/[:.]/g, '-').slice(0, 19)
+      return `antigravity-${id}-${stamp}.${format === 'md' ? 'md' : 'json'}`
+    }
+
+    /**
+     * Build the export payload. Returns `{ filename, mime, content }`; the
+     * download step is separate so this stays testable without a DOM.
+     */
+    function buildRunExport(input) {
+      const options = obj(input)
+      const format = text(options.format, 'json').toLowerCase() === 'md' ? 'md' : 'json'
+      const run = sanitizeExportRun(options.run)
+      const events = arr(options.events).map(sanitizeExportEvent)
+      const now = num(options.now, Date.now())
+      const filename = exportFilename(run, format, now)
+      const tools = upsertToolCalls(arr(options.events)).map((tool) => ({
+        callId: text(tool.callId),
+        name: text(tool.name),
+        kind: text(tool.kind),
+        title: safeText(tool.title),
+        status: text(tool.status),
+        inputBytes: numberOrNull(tool.inputBytes),
+        outputBytes: numberOrNull(tool.outputBytes)
+      }))
+      const messages = buildMessageBlocks(arr(options.events), { showThoughts: false })
+        .filter((block) => block.kind === 'message')
+        .map((block) => safeText(block.text))
+      const thoughtCount = events.filter((event) => event.type === 'thought').length
+      if (format === 'json') {
+        return {
+          filename,
+          mime: 'application/json',
+          content: JSON.stringify(
+            {
+              schema: 'dsh-antigravity-run/1',
+              exportedAt: now,
+              note: t('export.note'),
+              run,
+              summary: { tools: tools.length, messages: messages.length, thoughtEvents: thoughtCount },
+              events
+            },
+            null,
+            2
+          )
+        }
+      }
+      const lines = [
+        `# ${t('export.title')}`,
+        '',
+        `- ${t('export.generatedAt')}: ${new Date(now).toISOString()}`,
+        `- ${t('export.runId')}: ${run.runId || t('time.none')}`,
+        `- ${t('export.status')}: ${runStatusLabel(run.status)}`,
+        `- ${t('export.model')}: ${run.model || t('time.none')}`,
+        `- ${t('export.mode')}: ${run.mode || t('time.none')}`,
+        `- ${t('export.startedAt')}: ${run.createdAt === null ? t('time.none') : new Date(run.createdAt).toISOString()}`,
+        `- ${t('export.endedAt')}: ${run.endedAt === null ? t('time.none') : new Date(run.endedAt).toISOString()}`,
+        `- ${t('export.duration')}: ${
+          run.createdAt === null ? t('time.none') : formatDuration((run.endedAt === null ? now : run.endedAt) - run.createdAt)
+        }`,
+        `- ${t('export.usage')}: ${
+          run.usage === null || run.usage.used === null || run.usage.size === null
+            ? t('time.none')
+            : `${run.usage.used} / ${run.usage.size}`
+        }`,
+        `- ${t('export.counters')}: ${run.counters.toolCalls} / ${run.counters.messages} / ${run.counters.thoughts}`,
+        '',
+        `## ${t('export.tools')}`,
+        ''
+      ]
+      if (tools.length === 0) lines.push(t('export.noTools'))
+      for (const tool of tools) {
+        lines.push(
+          `- ${tool.title || tool.name || t('toolRow.fallback')} · ${kindMeta(tool.kind).label} · ${toolStatusLabel(
+            tool.status
+          )}${tool.callId ? ` · ${tool.callId}` : ''}`
+        )
+      }
+      lines.push('', `## ${t('export.messages')}`, '')
+      if (messages.length === 0) lines.push(t('export.noMessages'))
+      for (const message of messages) lines.push(message, '')
+      lines.push('', `## ${t('export.thoughts')}`, '')
+      lines.push(thoughtCount === 0 ? t('export.noThoughts') : t('export.thoughtCount', { count: thoughtCount }))
+      lines.push('', `> ${t('export.note')}`, '')
+      return { filename, mime: 'text/markdown', content: lines.join('\n') }
+    }
+
+    /** Blob download. Missing DOM/Blob is reported, never thrown (O-18). */
+    function downloadTextFile(doc, payload) {
+      const file = obj(payload)
+      try {
+        if (typeof doc === 'undefined' || !doc || typeof Blob !== 'function') return false
+        if (typeof doc.createElement !== 'function') return false
+        const blob = new Blob([text(file.content)], { type: text(file.mime, 'application/octet-stream') })
+        const href = typeof URL !== 'undefined' && URL && typeof URL.createObjectURL === 'function'
+          ? URL.createObjectURL(blob)
+          : ''
+        if (!href) return false
+        const anchor = doc.createElement('a')
+        anchor.href = href
+        anchor.download = text(file.filename, 'antigravity-run.json')
+        anchor.style.display = 'none'
+        const host = (doc.body && typeof doc.body.appendChild === 'function' && doc.body) || null
+        if (!host) {
+          if (typeof URL.revokeObjectURL === 'function') URL.revokeObjectURL(href)
+          return false
+        }
+        host.appendChild(anchor)
+        anchor.click()
+        if (anchor.parentNode) anchor.parentNode.removeChild(anchor)
+        if (typeof setTimeout === 'function') setTimeout(() => URL.revokeObjectURL(href), 0)
+        else URL.revokeObjectURL(href)
+        return true
+      } catch {
+        return false
+      }
+    }
+
+    /* ------------------------------------------------------------------ *
+     * O-14：面板未打开也要看到的失败提示（`shell.overlay`）。
+     * ------------------------------------------------------------------ */
+    function FailureToast(props) {
+      const input = obj(props)
+      const [snapshot, setSnapshot] = React.useState(() => ({ runs: [], now: Date.now() }))
+      const [toasts, setToasts] = React.useState(() => [])
+      const [more, setMore] = React.useState(0)
+      const [dismissed, setDismissed] = React.useState(() => new Set())
+      const announced = React.useRef(new Set())
+      const openPanelFor = React.useCallback(
+        (runId) => {
+          selectionBus.focus(runId)
+          if (typeof input.agvOpenPanel === 'function') input.agvOpenPanel(runId)
+        },
+        [input.agvOpenPanel]
+      )
+
+      React.useEffect(() => {
+        let cancelled = false
+        let timer = null
+        const controller = new AbortController()
+        const tick = async () => {
+          if (cancelled) return
+          let delay = POLL_IDLE_MS
+          try {
+            const body = obj(await getJson(buildUrl(`${ROUTE_BASE}/runs`), controller.signal))
+            if (cancelled) return
+            const runs = arr(body.runs).filter((run) => run && typeof run === 'object')
+            setSnapshot({ runs, now: Date.now() })
+            delay = computePollDelayMs({ hasActiveRun: runs.some(isRunActive), hidden: isHidden() })
+          } catch {
+            if (cancelled) return
+            delay = computePollDelayMs({ hasActiveRun: false, hidden: isHidden() })
+          }
+          if (!cancelled) timer = setTimeout(tick, delay)
+        }
+        tick()
+        return () => {
+          cancelled = true
+          if (timer !== null) clearTimeout(timer)
+          try {
+            controller.abort()
+          } catch {
+            /* 忽略 */
+          }
+        }
+      }, [])
+
+      // Announce each failed run exactly once per page session — inside an
+      // effect, so a StrictMode double render cannot swallow the toast.
+      React.useEffect(() => {
+        const model = collectFailureToasts(arr(snapshot.runs), announced.current)
+        setMore(model.more)
+        if (model.toasts.length === 0) return
+        for (const toast of model.toasts) announced.current.add(toast.runId)
+        setToasts((prev) => [...prev, ...model.toasts].slice(-TOAST_LIMIT))
+      }, [snapshot.runs])
+
+      const visible = toasts.filter((toast) => !dismissed.has(toast.runId))
+      if (visible.length === 0) return null
+
+      const dismiss = (runId) => {
+        setDismissed((prev) => new Set([...prev, runId]))
+        setToasts((prev) => prev.filter((toast) => toast.runId !== runId))
+      }
+
+      return h(
+        'div',
+        { className: 'agv-toasts', role: 'region', 'aria-label': t('toast.groupAria', { count: visible.length }) },
+        visible.map((toast) =>
+          h(
+            'div',
+            { className: 'agv-toast', role: 'alert', key: toast.runId },
+            h('div', { className: 'agv-toast-t' }, t('toast.title')),
+            h(
+              'div',
+              { className: 'agv-toast-b' },
+              t('toast.body', { title: toast.title, reason: toast.reason })
+            ),
+            h(
+              'div',
+              { className: 'agv-toast-a' },
+              h(
+                'button',
+                {
+                  type: 'button',
+                  className: 'agv-btn',
+                  onClick: () => {
+                    openPanelFor(toast.runId)
+                    dismiss(toast.runId)
+                  }
+                },
+                t('toast.open')
+              ),
+              h(
+                'button',
+                {
+                  type: 'button',
+                  className: 'agv-btn',
+                  onClick: () => dismiss(toast.runId)
+                },
+                t('toast.dismiss')
+              )
+            )
+          )
+        ),
+        more > 0 ? h('div', { className: 'agv-toast-more' }, t('toast.more', { count: more })) : null
+      )
+    }
+
+    /* ------------------------------------------------------------------ *
+     * 主面板：全部状态集中在一个 useState；轮询 / SSE / 配额 / 取消在 effect 里。
+     * O-15 起主面板退化为详情，运行清单是独立整页（也可在面板内切换）。
      * ------------------------------------------------------------------ */
     function makePanelState() {
       return {
@@ -1150,18 +2629,38 @@ window.__ModuleLoader__.load({
         cancelBusy: false,
         cancelError: null,
         notice: '',
+        view: 'detail',
+        transportNotice: '',
         reloadTick: 0
       }
     }
 
-    function Panel() {
+    function Panel(props) {
+      const input = obj(props)
       const [state, setState] = React.useState(makePanelState)
       const [now, setNow] = React.useState(() => Date.now())
       const [visible, setVisible] = React.useState(() => !isHidden())
+      const [, setLocaleVersion] = React.useState(() => currentLocale())
       const seqRef = React.useRef({})
+      const sseDisabledRef = React.useRef({})
       const page = obj(state)
       const activeRunId = text(page.activeRunId)
       const reloadTick = num(page.reloadTick)
+      const runs = arr(page.runs)
+      const activeRun = runs.find((run) => text(obj(run).runId) === activeRunId) || null
+      const decision = transportDecision({
+        hasEventSource: hasEventSource(),
+        loopback: isLoopbackHost(browserHost()),
+        disabled: Boolean(activeRunId) && sseDisabledRef.current[activeRunId] === true,
+        runActive: activeRun ? isRunActive(activeRun) : true
+      })
+      const transportMode = decision.mode
+
+      React.useEffect(() => {
+        syncLocale(input.agvContext)
+        setLocaleVersion(currentLocale())
+        return watchLocale(input.agvContext, (next) => setLocaleVersion(next))
+      }, [])
 
       React.useEffect(() => {
         if (typeof document === 'undefined' || !document || typeof document.addEventListener !== 'function') {
@@ -1182,6 +2681,50 @@ window.__ModuleLoader__.load({
         setState((prev) => ({ ...prev, cancelOpen: false, cancelError: null }))
       }, [activeRunId])
 
+      // 提示点「查看该运行」时直达：总线把 runId 交给已挂载的面板。
+      React.useEffect(() => {
+        const select = (runId) => {
+          if (!text(runId)) return
+          setState((prev) => ({
+            ...prev,
+            activeRunId: text(runId),
+            view: 'detail',
+            cancelOpen: false,
+            cancelError: null,
+            notice: ''
+          }))
+        }
+        const unsubscribe = selectionBus.subscribe(select)
+        const pending = selectionBus.consume()
+        if (pending) select(pending)
+        return unsubscribe
+      }, [])
+
+      /** 两条通道共用：推进游标 + 按 seq 去重合并 + 用 run 摘要覆盖标签页。 */
+      const applyEventBatch = (runId, batch) => {
+        const id = text(runId)
+        if (!id) return 0
+        const events = arr(obj(batch).events)
+        const payload = obj(batch)
+        seqRef.current[id] = advanceCursor(seqRef.current, id, events)
+        const lastSeq = numberOrNull(payload.lastSeq)
+        if (lastSeq !== null && lastSeq > num(seqRef.current[id], 0)) seqRef.current[id] = lastSeq
+        const gapFlag = payload.gap === true || num(payload.dropped, 0) > 0
+        setState((prev) => {
+          const previous = arr(obj(prev.events)[id])
+          const merged = mergeBatch(previous, events)
+          return {
+            ...prev,
+            events: { ...obj(prev.events), [id]: merged },
+            runs: payload.run ? replaceRun(prev.runs, payload.run) : prev.runs,
+            gap: { ...obj(prev.gap), [id]: gapFlag },
+            dropped: { ...obj(prev.dropped), [id]: num(payload.dropped, 0) },
+            pollError: null
+          }
+        })
+        return num(seqRef.current[id], 0)
+      }
+
       // 运行列表 + 当前 run 的事件增量：一次 tick 内串行，结束后按活跃/空闲/隐藏排下一拍。
       React.useEffect(() => {
         let cancelled = false
@@ -1200,7 +2743,7 @@ window.__ModuleLoader__.load({
           try {
             const runsBody = obj(await getJson(buildUrl(`${ROUTE_BASE}/runs`), controller.signal))
             if (cancelled) return
-            if (runsBody.ok === false) throw new Error(text(runsBody.message, '读取运行列表失败'))
+            if (runsBody.ok === false) throw new Error(text(runsBody.message, t('poll.readRuns')))
             const runs = arr(runsBody.runs).filter((run) => run && typeof run === 'object')
             hasActive = runs.some(isRunActive)
             const selected = chooseRunId(runs, activeRunId)
@@ -1214,7 +2757,8 @@ window.__ModuleLoader__.load({
               pollError: null
             }))
 
-            if (selected) {
+            // SSE 通道负责事件；轮询只保留列表/状态，避免双份流量。
+            if (selected && transportMode !== 'sse') {
               const after = num(seqRef.current[selected], 0)
               const body = obj(
                 await getJson(
@@ -1223,29 +2767,22 @@ window.__ModuleLoader__.load({
                 )
               )
               if (cancelled) return
-              if (body.ok === false) throw new Error(text(body.message, '读取运行事件失败'))
-              const events = arr(body.events)
-              const lastSeq = maxSeq(events)
-              if (lastSeq !== null && lastSeq > after) seqRef.current[selected] = lastSeq
-              const gapFlag = body.gap === true || num(body.dropped, 0) > 0
-              setState((prev) => {
-                const previous = arr(obj(prev.events)[selected])
-                const merged = capEvents(mergeRunEvents(previous, events))
-                return {
-                  ...prev,
-                  events: { ...obj(prev.events), [selected]: merged },
-                  runs: replaceRun(prev.runs, body.run),
-                  gap: { ...obj(prev.gap), [selected]: gapFlag },
-                  dropped: { ...obj(prev.dropped), [selected]: num(body.dropped, 0) },
-                  pollError: null
-                }
+              if (body.ok === false) throw new Error(text(body.message, t('poll.readEvents')))
+              applyEventBatch(selected, {
+                events: body.events,
+                run: body.run,
+                gap: body.gap,
+                dropped: body.dropped,
+                lastSeq: body.lastSeq
               })
               hasActive = hasActive || isRunActive(body.run) || isRunActive(selectedRun)
+            } else if (selectedRun) {
+              hasActive = hasActive || isRunActive(selectedRun)
             }
             delay = computePollDelayMs({ hasActiveRun: hasActive, hidden: isHidden() })
           } catch (error) {
             if (cancelled) return
-            const message = text(error && error.message, '读取失败')
+            const message = text(error && error.message, t('poll.failed'))
             setState((prev) => ({
               ...prev,
               phase: arr(prev.runs).length > 0 ? 'ready' : 'error',
@@ -1266,7 +2803,73 @@ window.__ModuleLoader__.load({
             /* 忽略 */
           }
         }
-      }, [activeRunId, reloadTick, visible])
+      }, [activeRunId, reloadTick, visible, transportMode])
+
+      // O-13：SSE 优先。隐藏时主动断开（省连接），回到前台按 after=游标续接。
+      React.useEffect(() => {
+        if (transportMode !== 'sse' || !activeRunId || visible !== true) return undefined
+        let cancelled = false
+        // Coalesce single-event frames into one render per ~100ms window.
+        let pending = []
+        let flushTimer = null
+        const flush = () => {
+          if (pending.length === 0) return
+          const events = pending
+          pending = []
+          applyEventBatch(activeRunId, { events, gap: false, dropped: 0, lastSeq: null })
+        }
+        const scheduleFlush = () => {
+          if (flushTimer !== null) return
+          flushTimer = setTimeout(() => {
+            flushTimer = null
+            if (!cancelled) flush()
+          }, 100)
+          if (flushTimer && typeof flushTimer.unref === 'function') flushTimer.unref()
+        }
+        const transport = createSseTransport({
+          EventSourceImpl: hasEventSource() ? EventSource : null,
+          urlFor: (after) =>
+            buildUrl(`${ROUTE_BASE}/runs/${encodeURIComponent(activeRunId)}/events`, { after }),
+          after: num(seqRef.current[activeRunId], 0),
+          maxFailures: SSE_FAILURE_LIMIT,
+          onFrame: (frame) => {
+            if (cancelled) return
+            const events = arr(obj(frame).events)
+            if (events.length > 0) {
+              pending.push(...events)
+              scheduleFlush()
+            }
+            if (obj(frame).gap === true) {
+              flush()
+              applyEventBatch(activeRunId, { events: [], gap: true, dropped: obj(frame).dropped, lastSeq: null })
+            }
+            if (obj(frame).run) {
+              flush()
+              applyEventBatch(activeRunId, { events: [], run: obj(frame).run, gap: false, dropped: 0, lastSeq: null })
+            }
+          },
+          onFallback: ({ reason, after }) => {
+            if (cancelled) return
+            // 降级后不再回切：来回抖动比稳定轮询更糟。
+            sseDisabledRef.current[activeRunId] = true
+            setState((prev) => ({
+              ...prev,
+              transportNotice: t('transport.fallbackNotice', { after }),
+              reloadTick: num(prev.reloadTick) + 1
+            }))
+            if (reason === 'parse' || reason === 'error') {
+              setState((prev) => ({ ...prev, pollError: null }))
+            }
+          }
+        })
+        return () => {
+          cancelled = true
+          if (flushTimer !== null) clearTimeout(flushTimer)
+          flushTimer = null
+          flush()
+          transport.close()
+        }
+      }, [activeRunId, transportMode, visible, reloadTick])
 
       // 配额：宿主侧 TTL 300s；面板按 60s 拉一次，隐藏时暂停。
       React.useEffect(() => {
@@ -1284,7 +2887,7 @@ window.__ModuleLoader__.load({
             setState((prev) => ({
               ...prev,
               quota: null,
-              quotaError: text(error && error.message, '读取配额失败')
+              quotaError: text(error && error.message, t('quota.health.error'))
             }))
           }
         }
@@ -1303,8 +2906,6 @@ window.__ModuleLoader__.load({
         }
       }, [reloadTick, visible])
 
-      const runs = arr(page.runs)
-      const activeRun = runs.find((run) => text(obj(run).runId) === activeRunId) || null
       const activeEvents = arr(obj(page.events)[activeRunId])
       const toolRows = upsertToolCalls(activeEvents)
       const blocks = buildMessageBlocks(activeEvents, { showThoughts: page.showThoughts === true })
@@ -1313,6 +2914,7 @@ window.__ModuleLoader__.load({
       const notices = collectNotices(activeEvents)
       const canCancel = Boolean(activeRun) && isRunActive(activeRun)
       const expandedTools = obj(page.expandedTools)
+      const view = page.view === 'list' ? 'list' : 'detail'
 
       const refresh = () =>
         setState((prev) => ({
@@ -1328,6 +2930,26 @@ window.__ModuleLoader__.load({
         setState((prev) => ({ ...prev, activeRunId: text(id), cancelOpen: false, notice: '' }))
       }
 
+      const openRunFromList = (id) => {
+        selectRun(id)
+        setState((prev) => ({ ...prev, view: 'detail' }))
+      }
+
+      const showView = (next) =>
+        setState((prev) => ({ ...prev, view: next === 'list' ? 'list' : 'detail' }))
+
+      const openRunsPage = () => {
+        if (input.agvHasRunsPage === true && typeof input.agvOpenRunsPage === 'function') {
+          try {
+            input.agvOpenRunsPage()
+            return
+          } catch {
+            /* 宿主整页不可用：退回面板内清单 */
+          }
+        }
+        showView('list')
+      }
+
       const toggleThoughts = () =>
         setState((prev) => ({ ...prev, showThoughts: prev.showThoughts !== true }))
 
@@ -1338,6 +2960,29 @@ window.__ModuleLoader__.load({
           expandedToolsNext[key] = expandedToolsNext[key] !== true
           return { ...prev, expandedTools: expandedToolsNext }
         })
+      }
+
+      const doExport = (format) => {
+        if (!activeRun) return
+        let payload = null
+        try {
+          payload = buildRunExport({
+            run: activeRun,
+            events: activeEvents,
+            format,
+            now: Date.now()
+          })
+          const ok = downloadTextFile(typeof document === 'undefined' ? null : document, payload)
+          setState((prev) => ({
+            ...prev,
+            notice: ok ? t('export.done', { filename: payload.filename }) : t('export.unsupported')
+          }))
+        } catch (error) {
+          setState((prev) => ({
+            ...prev,
+            notice: t('export.failed', { message: text(error && error.message, t('export.error')) })
+          }))
+        }
       }
 
       const askCancel = () => setState((prev) => ({ ...prev, cancelOpen: true, cancelError: null }))
@@ -1366,7 +3011,7 @@ window.__ModuleLoader__.load({
             setState((prev) => ({
               ...prev,
               cancelBusy: false,
-              cancelError: text(payload.message, `取消失败：HTTP ${response.status}`)
+              cancelError: text(payload.message, t('cancel.failedHttp', { status: response.status }))
             }))
             return
           }
@@ -1374,7 +3019,7 @@ window.__ModuleLoader__.load({
             ...prev,
             cancelBusy: false,
             cancelOpen: false,
-            notice: payload.accepted === false ? '宿主未接受取消请求' : '已请求取消，等待运行收尾',
+            notice: payload.accepted === false ? t('cancel.notAccepted') : t('cancel.requested'),
             runs: arr(prev.runs).map((run) =>
               text(obj(run).runId) === runId && isRunActive(run)
                 ? { ...obj(run), status: 'cancelling' }
@@ -1386,32 +3031,57 @@ window.__ModuleLoader__.load({
           setState((prev) => ({
             ...prev,
             cancelBusy: false,
-            cancelError: text(error && error.message, '取消请求失败')
+            cancelError: text(error && error.message, t('cancel.failed'))
           }))
         }
       }
 
-      const renderBody = () => {
+      const renderListBody = () => {
         if (page.phase === 'loading') {
-          return h(StateBox, { title: '读取运行列表…', hint: '正在向宿主读取 /antigravity/runs。' })
+          return h(StateBox, { title: t('state.loading.title'), hint: t('state.loading.hint') })
         }
         if (page.phase === 'error') {
           return h(StateBox, {
-            title: '读取运行列表失败',
-            hint: text(page.pollError, '宿主没有回应 /antigravity/runs（路由未注册或未登录）。'),
-            actions: [h('button', { key: 'retry', type: 'button', className: 'agv-btn', onClick: refresh }, '重试')]
+            title: t('state.error.title'),
+            hint: text(page.pollError, t('state.error.hint')),
+            actions: [h('button', { key: 'retry', type: 'button', className: 'agv-btn', onClick: refresh }, t('state.retry'))]
           })
         }
         if (runs.length === 0) {
+          return h(StateBox, { title: t('state.empty.title'), hint: t('state.empty.hint') })
+        }
+        return h(
+          'div',
+          { className: 'agv-listpage' },
+          h(
+            'div',
+            { className: 'agv-sechead' },
+            h('span', null, t('list.count', { count: runs.length })),
+            h('span', { className: 'agv-hint' }, t('list.detail.hint'))
+          ),
+          h(RunListTable, { runs, activeRunId, now, onSelect: openRunFromList })
+        )
+      }
+
+      const renderDetailBody = () => {
+        if (page.phase === 'loading') {
+          return h(StateBox, { title: t('state.loading.title'), hint: t('state.loading.hint') })
+        }
+        if (page.phase === 'error') {
           return h(StateBox, {
-            title: '暂无运行',
-            hint: '先用 antigravity_live 工具启动一次只读运行；事件会按 400ms / 3s / 15s 的节奏出现在这里。'
+            title: t('state.error.title'),
+            hint: text(page.pollError, t('state.error.hint')),
+            actions: [h('button', { key: 'retry', type: 'button', className: 'agv-btn', onClick: refresh }, t('state.retry'))]
           })
+        }
+        if (runs.length === 0) {
+          return h(StateBox, { title: t('state.empty.title'), hint: t('state.empty.hint') })
         }
         if (!activeRun) {
           return h(StateBox, {
-            title: '选择一次运行',
-            hint: '上面的 run 标签会在新运行出现时自动切换；也可以手动点选。'
+            title: t('state.select.title'),
+            hint: t('state.select.hint'),
+            actions: [h('button', { key: 'list', type: 'button', className: 'agv-btn', onClick: openRunsPage }, t('panel.view.list'))]
           })
         }
         return h(
@@ -1419,15 +3089,21 @@ window.__ModuleLoader__.load({
           { className: 'agv-grid' },
           h(
             'section',
-            { className: 'agv-col', 'aria-label': '工具时间线' },
+            { className: 'agv-col', 'aria-label': t('tools.aria') },
             h(
               'div',
               { className: 'agv-sechead' },
-              h('span', null, `工具时间线 · ${toolRows.length}`),
-              gap ? h('span', { className: 'agv-v', 'data-tone': 'warn' }, `事件缺口 ${dropped || '若干'} 条`) : null
+              h('span', null, t('tools.title', { count: toolRows.length })),
+              gap
+                ? h(
+                    'span',
+                    { className: 'agv-v', 'data-tone': 'warn' },
+                    dropped ? t('tools.gap', { count: dropped }) : t('tools.gapSome')
+                  )
+                : null
             ),
             toolRows.length === 0
-              ? h('div', { className: 'agv-empty' }, '这次运行还没有工具调用。')
+              ? h('div', { className: 'agv-empty' }, t('tools.empty'))
               : h(
                   'div',
                   { className: 'agv-tools' },
@@ -1442,58 +3118,84 @@ window.__ModuleLoader__.load({
                   )
                 ),
             notices.length > 0
-              ? h(
-                  'div',
-                  { className: 'agv-hint' },
-                  `事件提示：${notices.join('；')}`
-                )
+              ? h('div', { className: 'agv-hint' }, t('events.hint', { items: notices.join(t('time.listSep')) }))
               : null
           ),
           h(
             'section',
-            { className: 'agv-col', 'aria-label': '消息流' },
-            h('div', { className: 'agv-sechead' }, h('span', null, `消息流 · ${blocks.length}`)),
+            { className: 'agv-col', 'aria-label': t('messages.aria') },
+            h('div', { className: 'agv-sechead' }, h('span', null, t('messages.title', { count: blocks.length }))),
             h(MessageStream, {
               blocks,
-              emptyText: activeEvents.length === 0 ? '等待事件…' : '这次运行没有消息正文。'
+              emptyText: activeEvents.length === 0 ? t('messages.waiting') : t('messages.empty')
             }),
-            page.showThoughts !== true
-              ? h(
-                  'div',
-                  { className: 'agv-hint' },
-                  '思考默认折叠：点上方“显示思考”展开。服务端默认不下发思考正文，开启后仍可能只看到占位说明。'
-                )
-              : null
+            page.showThoughts !== true ? h('div', { className: 'agv-hint' }, t('messages.hint')) : null
           )
         )
       }
 
       let body
       try {
-        body = renderBody()
+        body = view === 'list' ? renderListBody() : renderDetailBody()
       } catch (error) {
         body = h(StateBox, {
-          title: '面板数据残缺，已降级为空态',
-          hint: text(error && error.message, '渲染异常被捕获，不影响其他面板；可点“刷新”重试。'),
-          actions: [h('button', { key: 'retry-crash', type: 'button', className: 'agv-btn', onClick: refresh }, '重试')]
+          title: t('state.crash.title'),
+          hint: text(error && error.message, t('state.crash.hint')),
+          actions: [
+            h('button', { key: 'retry-crash', type: 'button', className: 'agv-btn', onClick: refresh }, t('state.retry'))
+          ]
         })
       }
 
+      const transportLabel =
+        transportMode === 'sse'
+          ? t('transport.sseOpen')
+          : t('transport.poll', {
+              reason: t(decision.reason || 'transport.pollConnecting')
+            })
+
       return h(
         'div',
-        { className: 'agv-root', role: 'region', 'aria-label': '反重力运行观测面板' },
+        { className: 'agv-root', role: 'region', 'aria-label': t('panel.aria') },
         h(
           'header',
           { className: 'agv-head' },
           h(
             'div',
             null,
-            h('div', { className: 'agv-h1' }, '反重力', h('span', { className: 'agv-h2' }, ' · 实时观测')),
-            h('div', { className: 'agv-sub' }, '只读通道：不批准权限、不改模式、不写文件；唯一控制是取消。')
+            h(
+              'div',
+              { className: 'agv-h1' },
+              t('panel.brand'),
+              h('span', { className: 'agv-h2' }, ` · ${t('panel.subtitle')}`)
+            ),
+            h('div', { className: 'agv-sub' }, t('panel.sub'))
           ),
           h(
             'div',
-            { className: 'agv-actions' },
+            { className: 'agv-actions', role: 'group', 'aria-label': t('panel.view.aria') },
+            h(
+              'button',
+              {
+                type: 'button',
+                className: 'agv-btn',
+                'data-on': view === 'list' ? 'true' : 'false',
+                'aria-pressed': view === 'list' ? 'true' : 'false',
+                onClick: openRunsPage
+              },
+              t('panel.view.list')
+            ),
+            h(
+              'button',
+              {
+                type: 'button',
+                className: 'agv-btn',
+                'data-on': view === 'detail' ? 'true' : 'false',
+                'aria-pressed': view === 'detail' ? 'true' : 'false',
+                onClick: () => showView('detail')
+              },
+              t('panel.view.detail')
+            ),
             h(
               'button',
               {
@@ -1503,9 +3205,29 @@ window.__ModuleLoader__.load({
                 'aria-pressed': page.showThoughts === true ? 'true' : 'false',
                 onClick: toggleThoughts
               },
-              page.showThoughts === true ? '隐藏思考' : '显示思考'
+              page.showThoughts === true ? t('panel.hideThoughts') : t('panel.showThoughts')
             ),
-            h('button', { type: 'button', className: 'agv-btn', onClick: refresh }, '刷新')
+            h('button', { type: 'button', className: 'agv-btn', onClick: refresh }, t('panel.refresh')),
+            h(
+              'button',
+              {
+                type: 'button',
+                className: 'agv-btn',
+                disabled: !activeRun,
+                onClick: () => doExport('json')
+              },
+              t('export.json')
+            ),
+            h(
+              'button',
+              {
+                type: 'button',
+                className: 'agv-btn',
+                disabled: !activeRun,
+                onClick: () => doExport('md')
+              },
+              t('export.md')
+            )
           )
         ),
         activeRun
@@ -1520,9 +3242,13 @@ window.__ModuleLoader__.load({
                   ? page.cancelOpen === true
                     ? h(
                         'div',
-                        { className: 'agv-confirm', role: 'group', 'aria-label': '确认取消运行' },
-                        h('span', { className: 'agv-confirm-q' }, '确认取消这次运行？取消会清理对应进程树。'),
-                        h('button', { type: 'button', className: 'agv-btn', disabled: page.cancelBusy === true, onClick: dismissCancel }, '返回'),
+                        { className: 'agv-confirm', role: 'group', 'aria-label': t('cancel.aria') },
+                        h('span', { className: 'agv-confirm-q' }, t('cancel.ask')),
+                        h(
+                          'button',
+                          { type: 'button', className: 'agv-btn', disabled: page.cancelBusy === true, onClick: dismissCancel },
+                          t('cancel.back')
+                        ),
                         h(
                           'button',
                           {
@@ -1532,15 +3258,15 @@ window.__ModuleLoader__.load({
                             disabled: page.cancelBusy === true,
                             onClick: confirmCancel
                           },
-                          page.cancelBusy === true ? '取消中…' : '确认取消'
+                          page.cancelBusy === true ? t('cancel.busy') : t('cancel.confirm')
                         )
                       )
                     : h(
                         'button',
                         { type: 'button', className: 'agv-btn', 'data-danger': 'true', onClick: askCancel },
-                        '取消运行'
+                        t('cancel.run')
                       )
-                  : h('span', { className: 'agv-hint' }, `运行已结束：${runStatusLabel(activeRun.status)}`),
+                  : h('span', { className: 'agv-hint' }, t('detail.ending', { status: runStatusLabel(activeRun.status) })),
                 page.cancelError ? h('div', { className: 'agv-error', role: 'alert' }, text(page.cancelError)) : null
               )
             )
@@ -1548,14 +3274,164 @@ window.__ModuleLoader__.load({
         h(QuotaBar, { quota: page.quota, quotaError: page.quotaError, now }),
         h(RunTabs, { runs, activeRunId, onSelect: selectRun }),
         body,
+        text(page.transportNotice)
+          ? h('div', { className: 'agv-notice', role: 'status' }, text(page.transportNotice))
+          : null,
         text(page.notice) ? h('div', { className: 'agv-notice', role: 'status' }, text(page.notice)) : null,
         h(
           'footer',
           { className: 'agv-foot' },
-          h('span', null, `轮询节奏：活跃 ${POLL_ACTIVE_MS}ms / 空闲 ${POLL_IDLE_MS}ms / 隐藏 ${POLL_HIDDEN_MS}ms`),
-          h('span', null, '事件按 seq 去重、after=lastSeq 增量；工具按 callId 合并'),
-          text(page.pollError) ? h('span', { className: 'agv-error' }, `轮询失败：${text(page.pollError)}`) : null
+          h(
+            'span',
+            null,
+            t('foot.poll', { active: POLL_ACTIVE_MS, idle: POLL_IDLE_MS, hidden: POLL_HIDDEN_MS })
+          ),
+          h('span', { 'aria-label': t('transport.aria') }, transportLabel),
+          h('span', null, t('foot.dedupe')),
+          text(page.pollError)
+            ? h('span', { className: 'agv-error' }, t('foot.pollError', { message: text(page.pollError) }))
+            : null
         )
+      )
+    }
+
+    /** Poll `/runs` for hosts without `shell.overlay` and mount one DOM card. */
+    function createDomFailureToasts(doc, options) {
+      const opts = obj(options)
+      const onOpen = typeof opts.onOpen === 'function' ? opts.onOpen : () => undefined
+      if (!doc || typeof doc.createElement !== 'function') return () => undefined
+      let disposed = false
+      let timer = null
+      let cardDispose = null
+      const announced = new Set()
+      const dismissed = new Set()
+
+      const mount = (toast) => {
+        if (cardDispose) return
+        cardDispose = mountDomFailureToast(
+          doc,
+          { runId: toast.runId, title: toast.title, reason: toast.reason },
+          {
+            onOpen,
+            onDismiss: () => {
+              dismissed.add(toast.runId)
+              if (cardDispose) cardDispose()
+              cardDispose = null
+            }
+          }
+        )
+      }
+
+      const tick = async () => {
+        if (disposed) return
+        try {
+          const body = obj(await getJson(buildUrl(`${ROUTE_BASE}/runs`), null))
+          const runs = arr(body.runs).filter((run) => run && typeof run === 'object')
+          const model = collectFailureToasts(runs, announced)
+          for (const toast of model.toasts) announced.add(toast.runId)
+          const fresh = model.toasts.find((toast) => !dismissed.has(toast.runId))
+          if (fresh) mount(fresh)
+        } catch {
+          /* 读不到列表就静默：面板本身会报错，弹层不该重复报 */
+        }
+        if (!disposed) {
+          timer = setTimeout(tick, POLL_IDLE_MS)
+          // Node (unit tests) must not be kept alive by this fallback loop.
+          if (timer && typeof timer.unref === 'function') timer.unref()
+        }
+      }
+
+      tick()
+      return () => {
+        disposed = true
+        if (timer !== null) clearTimeout(timer)
+        if (cardDispose) cardDispose()
+        cardDispose = null
+      }
+    }
+
+    /* ------------------------------------------------------------------ *
+     * O-15：`sidebar.nav.tab` 整页清单（宿主没有该槽位时面板内清单仍可用）。
+     * ------------------------------------------------------------------ */
+    function RunsPage(props) {
+      const input = obj(props)
+      const [snapshot, setSnapshot] = React.useState(() => ({ runs: [], now: Date.now(), error: '' }))
+      const [, setLocaleVersion] = React.useState(() => currentLocale())
+
+      React.useEffect(() => {
+        syncLocale(input.agvContext)
+        setLocaleVersion(currentLocale())
+        return watchLocale(input.agvContext, (next) => setLocaleVersion(next))
+      }, [])
+
+      React.useEffect(() => {
+        let cancelled = false
+        let timer = null
+        const controller = new AbortController()
+        const tick = async () => {
+          if (cancelled) return
+          let delay = POLL_IDLE_MS
+          try {
+            const body = obj(await getJson(buildUrl(`${ROUTE_BASE}/runs`), controller.signal))
+            if (cancelled) return
+            const runs = arr(body.runs).filter((run) => run && typeof run === 'object')
+            setSnapshot((prev) => ({ ...prev, runs, now: Date.now(), error: '' }))
+            delay = computePollDelayMs({ hasActiveRun: runs.some(isRunActive), hidden: isHidden() })
+          } catch (error) {
+            if (cancelled) return
+            setSnapshot((prev) => ({ ...prev, error: text(error && error.message, t('poll.failed')) }))
+            delay = computePollDelayMs({ hasActiveRun: false, hidden: isHidden() })
+          }
+          if (!cancelled) timer = setTimeout(tick, delay)
+        }
+        tick()
+        return () => {
+          cancelled = true
+          if (timer !== null) clearTimeout(timer)
+          try {
+            controller.abort()
+          } catch {
+            /* 忽略 */
+          }
+        }
+      }, [])
+
+      const openRun = (runId) => {
+        if (!text(runId)) return
+        selectionBus.focus(runId)
+        if (typeof input.agvOpenPanel === 'function') {
+          input.agvOpenPanel(runId)
+        }
+      }
+
+      return h(
+        'div',
+        { className: 'agv-root agv-page', role: 'region', 'aria-label': t('nav.page.aria') },
+        h(
+          'header',
+          { className: 'agv-head' },
+          h(
+            'div',
+            null,
+            h('div', { className: 'agv-h1' }, t('nav.page.title')),
+            h('div', { className: 'agv-sub' }, t('nav.page.sub'))
+          ),
+          h(
+            'div',
+            { className: 'agv-actions' },
+            h('span', { className: 'agv-hint' }, t('list.count', { count: arr(snapshot.runs).length }))
+          )
+        ),
+        text(snapshot.error) ? h('div', { className: 'agv-error', role: 'alert' }, text(snapshot.error)) : null,
+        arr(snapshot.runs).length === 0
+          ? h(StateBox, { title: t('list.empty.title'), hint: t('list.empty.hint') })
+          : h(RunListTable, {
+              runs: arr(snapshot.runs),
+              activeRunId: '',
+              now: snapshot.now,
+              onSelect: openRun
+            }),
+        h('div', { className: 'agv-hint' }, t('foot.dedupe'))
       )
     }
 
@@ -1612,14 +3488,14 @@ window.__ModuleLoader__.load({
         timestampOrNull(snapshot.active.createdAt) !== null
           ? timestampOrNull(snapshot.active.createdAt)
           : timestampOrNull(snapshot.active.startedAt)
-      const elapsed = startedAt === null ? '运行中' : formatDuration(snapshot.now - startedAt)
+      const elapsed = startedAt === null ? t('chip.running') : formatDuration(snapshot.now - startedAt)
       return h(
         'button',
         {
           type: 'button',
           className: 'agv-chip',
-          title: `反重力运行中 · ${elapsed} · 点击打开面板`,
-          'aria-label': `打开反重力面板（运行中 ${elapsed}）`,
+          title: t('chip.title', { elapsed }),
+          'aria-label': t('chip.aria', { elapsed }),
           onClick: openPanel
         },
         h('span', { className: 'agv-chip-dot', 'aria-hidden': 'true' }, '●'),
@@ -1642,11 +3518,20 @@ window.__ModuleLoader__.load({
         layout = null
       }
 
-      const openPanel = () => {
+      const openPanel = (runId) => {
         try {
+          if (text(runId)) selectionBus.focus(runId)
           if (layout && typeof layout.selectPanel === 'function') layout.selectPanel(PANEL_ID)
         } catch {
           /* 宿主没有 layout：chip 保持可见但点击无效果 */
+        }
+      }
+
+      const openRunsPage = () => {
+        try {
+          if (layout && typeof layout.selectPanel === 'function') layout.selectPanel(RUNS_PAGE_ID)
+        } catch {
+          /* 宿主没有整页槽位：面板内清单兜底 */
         }
       }
 
@@ -1656,7 +3541,9 @@ window.__ModuleLoader__.load({
             layout && layout.panelInfo && typeof layout.panelInfo.getSnapshot === 'function'
               ? obj(layout.panelInfo.getSnapshot())
               : null
-          if (info && text(info.activePanelId) === PANEL_ID && typeof layout.selectPanel === 'function') {
+          if (!info) return
+          const active = text(info.activePanelId)
+          if ((active === PANEL_ID || active === RUNS_PAGE_ID) && typeof layout.selectPanel === 'function') {
             layout.selectPanel(null)
           }
         } catch {
@@ -1666,16 +3553,20 @@ window.__ModuleLoader__.load({
 
       ctx.effect(() => {
         const stops = []
+        /** Returns true when the slot really exists on this Host. */
         const register = (key, options, Component) => {
           try {
             const stop = ctx.slots.inject(key, () => ctx.slots.register(options, Component))
             if (typeof stop === 'function') stops.push(stop)
+            return true
           } catch {
             try {
               const stop = ctx.slots.register(options, Component)
               if (typeof stop === 'function') stops.push(stop)
+              return true
             } catch {
               /* 宿主没有该槽位：少一处贡献，不影响其它注册 */
+              return false
             }
           }
         }
@@ -1683,21 +3574,79 @@ window.__ModuleLoader__.load({
         const offStyles = styles.insert(STYLES)
         if (typeof offStyles === 'function') stops.push(offStyles)
 
+        syncLocale(ctx)
+        const offLocale = watchLocale(ctx, () => undefined)
+        if (typeof offLocale === 'function') stops.push(offLocale)
+
         register(
           'sidebar.panellist',
-          { name: 'sidebar.panellist', id: PANEL_ID, order: PANEL_ORDER, label: () => PANEL_LABEL },
+          { name: 'sidebar.panellist', id: PANEL_ID, order: PANEL_ORDER, label: labelThunk('panel.brand') },
           (owner) => h(RowIcon, owner || {})
         )
         register(
-          'main',
-          { name: 'main', key: PANEL_ID },
-          (owner) => h(Panel, owner || {})
-        )
-        register(
           'conversation.input.left',
-          { name: 'conversation.input.left', id: PANEL_ID, order: 20, label: () => PANEL_LABEL },
+          { name: 'conversation.input.left', id: PANEL_ID, order: 20, label: labelThunk('panel.brand') },
           (owner) => h(InputChip, { ...(owner || {}), agvOpenPanel: openPanel })
         )
+
+        // O-15：整页运行清单。宿主没有这两个槽位时注册是空操作，面板内清单兜底。
+        const navTabRegistered = register(
+          'sidebar.nav.tab',
+          { name: 'sidebar.nav.tab', id: RUNS_PAGE_ID, order: RUNS_PAGE_ORDER, label: labelThunk('nav.tab.title') },
+          (owner) => h(RowIcon, owner || {})
+        )
+        const runsPageRegistered = register(
+          'sidebar.page',
+          { name: 'sidebar.page', key: RUNS_PAGE_ID },
+          (owner) => h(RunsPage, { ...(owner || {}), agvContext: ctx, agvOpenPanel: openPanel })
+        )
+
+        register(
+          'main',
+          { name: 'main', key: PANEL_ID },
+          (owner) =>
+            h(Panel, {
+              ...(owner || {}),
+              agvContext: ctx,
+              agvOpenRunsPage: openRunsPage,
+              // Only offer the整页 jump when the Host really renders that page;
+              // otherwise the button switches to the in-panel list instead of
+              // selecting a panel id nothing renders.
+              agvHasRunsPage: runsPageRegistered && navTabRegistered,
+              agvOpenPanel: openPanel
+            })
+        )
+
+        // O-14：失败提示必须能盖在整个壳层上，因此注册到 shell.overlay。
+        const overlayRegistered = register(
+          'shell.overlay',
+          { name: 'shell.overlay', id: PANEL_ID, order: 40, label: labelThunk('toast.aria') },
+          (owner) => h(FailureToast, { ...(owner || {}), agvOpenPanel: openPanel })
+        )
+        // `inject` may stay pending forever on a Host without the slot: only a
+        // registration that actually landed counts as live.
+        let overlayLive = overlayRegistered
+        if (overlayLive) {
+          try {
+            if (typeof ctx.slots.entriesOfSlot === 'function') {
+              overlayLive = ctx.slots
+                .entriesOfSlot('shell.overlay')
+                .some((entry) => text(obj(obj(entry).options).id) === PANEL_ID)
+            }
+          } catch {
+            overlayLive = true
+          }
+        }
+        if (!overlayLive) {
+          // 最小 DOM 弹层：宿主没有 overlay 槽位时仍能看到失败摘要。
+          try {
+            const doc = typeof document === 'undefined' ? null : document
+            const dispose = createDomFailureToasts(doc, { onOpen: openPanel })
+            if (typeof dispose === 'function') stops.push(dispose)
+          } catch {
+            /* DOM 也缺失：放弃提示，不影响面板 */
+          }
+        }
 
         return () => {
           releasePanelIfActive()
@@ -1730,7 +3679,44 @@ window.__ModuleLoader__.load({
       quotaRows,
       modeWarning,
       describeRedactions,
-      components: { StatusBar, QuotaBar, ToolRow, MessageStream, RunTabs, StateBox }
+      // O-19 / O-15 / O-14 / O-18 / O-13 surfaces, all pure enough to test.
+      messages: MESSAGES,
+      locales: SUPPORTED_LOCALES,
+      defaultLocale: DEFAULT_LOCALE,
+      translate,
+      normalizeLocale,
+      pickLocale,
+      currentLocale,
+      setLocale,
+      t,
+      isLoopbackHost,
+      transportDecision,
+      advanceCursor,
+      mergeBatch,
+      parseSsePayload,
+      createSseTransport,
+      createRunSelectionBus,
+      runTitle,
+      runElapsedText,
+      runUsageText,
+      collectFailureToasts,
+      mountDomFailureToast,
+      sanitizeExportEvent,
+      sanitizeExportRun,
+      buildRunExport,
+      exportFilename,
+      components: {
+        StatusBar,
+        QuotaBar,
+        ToolRow,
+        MessageStream,
+        RunTabs,
+        StateBox,
+        RunListTable,
+        FailureToast,
+        RunsPage,
+        Panel
+      }
     }
     return module.exports
   }

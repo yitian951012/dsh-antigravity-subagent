@@ -31,7 +31,8 @@ createRunStore({ maxEvents = 2000, maxBytes = 2 * 1024 * 1024 })
 ```
 
 - `Run`：`{ runId, acpSessionId, title, status, mode, model, workspace, usage:{used,size}|null, createdAt, updatedAt, lastSeq, counters:{toolCalls,messages,thoughts}, failure?:{stage,category,message}, endedAt? }`
-- `status`：`starting|running|cancelling|ended|failed|cancelled`
+- `status`：`starting|running|cancelling|ended|failed|cancelled|interrupted`
+  - `interrupted` 仅由重启恢复写入（终态；`setStatus` 拒绝覆盖）。
 - `append` 不得抛；环满丢最旧并返回 `gap`；`seq` 单调从 1 开始。
 
 ## 3. Runner API（Tooling A 实现）
@@ -60,6 +61,7 @@ createRunner({ store, agyPath?, model = 'gemini-4-hydrogen-high', cwdDefault, ti
 |---|---|---|
 | GET | `/antigravity/runs` | `{ ok, runs: RunSummary[] }` |
 | GET | `/antigravity/runs/:id?after=N` | `{ ok, run, events, firstSeq, lastSeq, gap, dropped }` |
+| GET | `/antigravity/runs/:id/events?after=N` | SSE：`id:<seq>` + `data:<envelope>`；15s 心跳；`Last-Event-ID` 优先；慢客户端 1MB 断开 |
 | GET | `/antigravity/quota` | `{ ok, health, buckets, sampledAt }`（TTL 300s，失败 `buckets:[]`） |
 | POST | `/antigravity/runs/:id/cancel` | `{ ok, accepted }`；必须带 `X-DSH-Action: cancel` |
 | 其他 | 任意 | 405 |
